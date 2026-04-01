@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocBundle - Legal Document Processing</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #dbeafe;
+            --success: #059669;
+            --success-light: #d1fae5;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─── Sidebar ─── */
+        html, body { height: 100%; overflow: hidden; }
+
+        .layout {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--gray-900);
+            color: white;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar .tagline {
+            font-size: 11px;
+            color: var(--gray-400);
+            margin-bottom: 32px;
+            padding-left: 46px;
+            margin-top: -2px;
+        }
+
+        .nav-section {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray-500);
+            margin-bottom: 10px;
+            margin-top: 24px;
+            padding-left: 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray-400);
+            transition: all 0.15s;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.06);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: rgba(255,255,255,0.15);
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-footer .version {
+            font-size: 11px;
+            color: var(--gray-500);
+            text-align: center;
+        }
+
+        /* ─── Main Content ─── */
+        .main {
+            flex: 1;
+            margin-left: 260px;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ─── Top Bar ─── */
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-left h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .topbar-left p {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-top: 2px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--gray-100);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-pill .stat-num {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-pill .stat-label {
+            color: var(--gray-500);
+        }
+
+        .stat-pill.success .stat-num { color: var(--success); }
+
+        /* ─── Content Area ─── */
+        .content {
+            padding: 24px 32px;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ─── Views (tabs) ─── */
+        .view { display: none; }
+        .view.active { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden; }
+
+        #view-upload.active { overflow-y: auto; }
+
+        /* ─── Upload Section ─── */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--gray-200);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .card-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius);
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--gray-50);
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .drop-zone-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .drop-zone-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--primary);
+            fill: none;
+        }
+
+        .drop-zone h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 4px;
+        }
+
+        .drop-zone p {
+            font-size: 13px;
+            color: var(--gray-500);
+        }
+
+        .drop-zone .browse-link {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .drop-zone .browse-link:hover {
+            text-decoration: underline;
+        }
+
+        .drop-zone .file-types {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .file-type-tag {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+
+        /* Action Buttons */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            padding: 16px 24px;
+            border-top: 1px solid var(--gray-100);
+            background: var(--gray-50);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 20px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn svg { width: 16px; height: 16px; }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+        .btn-outline {
+            background: white;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+        .btn-outline:hover:not(:disabled) { background: var(--gray-50); border-color: var(--gray-400); }
+
+        .btn-danger-outline {
+            background: white;
+            color: var(--danger);
+            border: 1px solid var(--danger-light);
+        }
+        .btn-danger-outline:hover:not(:disabled) { background: var(--danger-light); }
+
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+        /* ─── Uploaded Files Grid ─── */
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            transition: all 0.1s;
+        }
+
+        .file-item:hover {
+            border-color: var(--gray-300);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .file-type-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: white;
+            flex-shrink: 0;
+            letter-spacing: -0.3px;
+        }
+
+        .file-type-icon.eml { background: #3b82f6; }
+        .file-type-icon.pdf { background: #ef4444; }
+        .file-type-icon.doc { background: #2563eb; }
+        .file-type-icon.img { background: #10b981; }
+        .file-type-icon.other { background: var(--gray-400); }
+
+        .file-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-meta .fname {
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta .fsize {
+            font-size: 11px;
+            color: var(--gray-400);
+        }
+
+        .file-del {
+            background: none;
+            border: none;
+            color: var(--gray-300);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px;
+            border-radius: 4px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .file-del:hover { color: var(--danger); background: var(--danger-light); }
+
+        /* ─── Status Toast ─── */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 400px;
+        }
+
+        .toast.show { transform: translateX(0); }
+
+        .toast.info { background: white; color: var(--gray-700); border: 1px solid var(--gray-200); }
+        .toast.success { background: var(--success-light); color: #065f46; border: 1px solid #a7f3d0; }
+        .toast.error { background: var(--danger-light); color: #991b1b; border: 1px solid #fca5a5; }
+
+        .toast .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--gray-300);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── Progress Bar ─── */
+        .progress-bar {
+            height: 4px;
+            background: var(--gray-200);
+            border-radius: 2px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar.active { display: block; }
+
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #60a5fa);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-bar.indeterminate .fill {
+            width: 30%;
+            animation: progress-indeterminate 1.5s ease-in-out infinite;
+        }
+
+        @keyframes progress-indeterminate {
+            0% { margin-left: 0; }
+            50% { margin-left: 70%; }
+            100% { margin-left: 0; }
+        }
+
+        /* ─── Duplicates Banner ─── */
+        .banner {
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .banner.show { display: flex; }
+
+        .banner.warning {
+            background: var(--warning-light);
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .banner.error-banner {
+            background: var(--danger-light);
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .banner svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+
+        /* ─── Results Table ─── */
+        .table-wrapper {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: auto;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        #resultsCard {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            margin-bottom: 0;
+            overflow: hidden;
+        }
+
+        /* ─── Pagination ─── */
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            border-top: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            flex-shrink: 0;
+            font-size: 13px;
+        }
+
+        .pagination-bar .page-info {
+            color: var(--gray-500);
+        }
+
+        .pagination-bar .page-info strong {
+            color: var(--gray-700);
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pagination-controls button {
+            padding: 5px 10px;
+            border: 1px solid var(--gray-300);
+            background: white;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--gray-700);
+            min-width: 32px;
+            transition: all 0.1s;
+        }
+
+        .pagination-controls button:hover:not(:disabled) {
+            background: var(--gray-50);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .pagination-controls button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .pagination-controls button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-size-select {
+            padding: 5px 8px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--gray-600);
+            outline: none;
+            margin-left: 8px;
+        }
+
+        /* ─── Row Selection ─── */
+        .row-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .results-table tbody tr.selected {
+            background: var(--primary-light);
+        }
+
+        .results-table tbody tr.selected:hover {
+            background: #c7d9fc;
+        }
+
+        .selection-bar {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 20px;
+            background: var(--primary-light);
+            border-bottom: 1px solid #bfdbfe;
+            flex-shrink: 0;
+            font-size: 13px;
+            color: var(--primary-dark);
+        }
+
+        .selection-bar.show { display: flex; }
+
+        .selection-bar strong { margin-right: 4px; }
+
+        .selection-bar .sel-btn {
+            padding: 4px 12px;
+            border: 1px solid var(--primary);
+            background: white;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--primary);
+            transition: all 0.1s;
+        }
+
+        .selection-bar .sel-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+        }
+
+        .results-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .results-table th {
+            background: var(--gray-50);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray-500);
+            border-bottom: 1px solid var(--gray-200);
+            white-space: nowrap;
+        }
+
+        .results-table td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--gray-100);
+            vertical-align: middle;
+        }
+
+        .results-table tbody tr {
+            transition: background 0.1s;
+        }
+
+        .results-table tbody tr:hover {
+            background: #f0f6ff;
+        }
+
+        .p-num {
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+            font-size: 12px;
+            background: var(--primary-light);
+            padding: 3px 8px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .date-cell {
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .type-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .type-tag.eml { background: #dbeafe; color: #1e40af; }
+        .type-tag.pdf { background: #fee2e2; color: #b91c1c; }
+        .type-tag.doc { background: #dbeafe; color: #1e40af; }
+
+        .sender-cell, .recipient-cell, .subject-cell {
+            max-width: 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .page-range {
+            font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--gray-600);
+            white-space: nowrap;
+        }
+
+        .att-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+
+        .att-tag {
+            display: inline-block;
+            padding: 2px 7px;
+            background: var(--gray-100);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--gray-600);
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .att-none {
+            color: var(--gray-300);
+            font-size: 12px;
+        }
+
+        /* ─── Empty State ─── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state .empty-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--gray-100);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .empty-state .empty-icon svg { width: 28px; height: 28px; stroke: var(--gray-400); fill: none; }
+
+        .empty-state h4 {
+            font-size: 15px;
+            color: var(--gray-700);
+            margin-bottom: 4px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+            color: var(--gray-400);
+        }
+
+        /* ─── Generate Outputs ─── */
+        .generate-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .generate-bar .gen-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .generate-bar .gen-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .generate-bar .gen-info p {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .btn-generate {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-generate:hover {
+            background: linear-gradient(135deg, #047857, #065f46);
+            box-shadow: 0 4px 8px rgba(5, 150, 105, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-generate svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* ─── Download Cards ─── */
+        .downloads-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .download-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.15s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .download-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .download-card .dl-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .download-card .dl-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .download-card .dl-icon.pdf-icon {
+            background: #fee2e2;
+        }
+        .download-card .dl-icon.pdf-icon svg { stroke: #dc2626; fill: none; }
+
+        .download-card .dl-icon.excel-icon {
+            background: #d1fae5;
+        }
+        .download-card .dl-icon.excel-icon svg { stroke: #059669; fill: none; }
+
+        .download-card .dl-icon.text-icon {
+            background: var(--primary-light);
+        }
+        .download-card .dl-icon.text-icon svg { stroke: var(--primary); fill: none; }
+
+        .download-card .dl-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .download-card .dl-info p {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .download-card .dl-info .dl-size {
+            font-size: 11px;
+            color: var(--gray-400);
+            margin-top: 4px;
+        }
+
+        .download-card.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* ─── Preview Modal ─── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 500;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 14px;
+            width: 90vw;
+            max-width: 900px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--gray-200);
+            flex-shrink: 0;
+            background: var(--gray-50);
+        }
+
+        .modal-header .modal-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header .modal-title h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .modal-header .modal-title .p-num {
+            font-size: 13px;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--gray-200);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-600);
+            font-size: 18px;
+            transition: all 0.1s;
+        }
+
+        .modal-close:hover {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+            background: var(--gray-100);
+            min-height: 0;
+        }
+
+        .modal-body img {
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+            border-radius: 4px;
+            background: white;
+        }
+
+        .modal-body .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            color: var(--gray-500);
+            font-size: 13px;
+            padding: 40px;
+        }
+
+        .modal-body .loading-spinner .spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--gray-300);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            border-top: 1px solid var(--gray-200);
+            flex-shrink: 0;
+            background: white;
+        }
+
+        .modal-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-nav button {
+            padding: 6px 14px;
+            border: 1px solid var(--gray-300);
+            background: white;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--gray-700);
+            transition: all 0.1s;
+        }
+
+        .modal-nav button:hover:not(:disabled) {
+            background: var(--gray-50);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .modal-nav button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .modal-page-info {
+            font-size: 13px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .modal-page-info strong {
+            color: var(--gray-800);
+        }
+
+        .modal-doc-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+
+        .modal-doc-nav button {
+            padding: 5px 10px;
+            border: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+            color: var(--gray-600);
+            transition: all 0.1s;
+        }
+
+        .modal-doc-nav button:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .modal-doc-nav button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        /* Preview button in table */
+        .preview-btn {
+            background: none;
+            border: 1px solid var(--gray-200);
+            border-radius: 5px;
+            padding: 3px 8px;
+            cursor: pointer;
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.1s;
+            white-space: nowrap;
+        }
+
+        .preview-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; }
+            .topbar { padding: 14px 16px; }
+            .content { padding: 16px; }
+            .stats-row { display: none; }
+            .files-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="14,2 14,8 20,8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </div>
+            <h1>DocBundle</h1>
+        </div>
+        <div class="tagline">Legal Document Processor</div>
+
+        <div class="nav-section">Workspace</div>
+        <div class="nav-item active" onclick="switchView('upload')" id="nav-upload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload
+        </div>
+        <div class="nav-item" onclick="switchView('results')" id="nav-results">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            Sorted Documents
+            <span class="nav-badge" id="nav-result-count">0</span>
+        </div>
+
+        <div class="nav-section">Processing</div>
+        <div class="nav-item" onclick="processFiles()" id="nav-process">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            Process All
+        </div>
+        <div class="nav-item" onclick="switchView('results'); generateOutputs()" id="nav-generate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><polyline points="8 11 12 15 16 11"/><path d="M20 21H4"/><rect x="4" y="17" width="16" height="4" rx="1" fill="none"/></svg>
+            Generate Outputs
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="/logout" class="nav-item" style="color:var(--gray-400); text-decoration:none; margin-bottom:10px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Sign Out
+            </a>
+            <div class="version">DocBundle v1.0</div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2 id="page-title">Upload Documents</h2>
+                <p id="page-subtitle">Upload your files to begin processing</p>
+            </div>
+            <div class="stats-row">
+                <div class="stat-pill">
+                    <span class="stat-num" id="stat-uploaded">0</span>
+                    <span class="stat-label">Uploaded</span>
+                </div>
+                <div class="stat-pill success">
+                    <span class="stat-num" id="stat-processed">0</span>
+                    <span class="stat-label">Processed</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-num" id="stat-pages">0</span>
+                    <span class="stat-label">Pages</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-num" id="stat-duplicates">0</span>
+                    <span class="stat-label">Duplicates</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-bar" id="progressBar"><div class="fill"></div></div>
+
+        <div class="content">
+            <!-- ═══ Upload View ═══ -->
+            <div class="view active" id="view-upload">
+                <!-- Drop Zone Card -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="drop-zone" id="dropZone">
+                            <div class="drop-zone-icon">
+                                <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <h4>Drop your documents here</h4>
+                            <p>or <span class="browse-link" onclick="document.getElementById('fileInput').click()">browse files</span> from your computer</p>
+                            <div class="file-types">
+                                <span class="file-type-tag">EML</span>
+                                <span class="file-type-tag">PDF</span>
+                                <span class="file-type-tag">DOC</span>
+                                <span class="file-type-tag">DOCX</span>
+                                <span class="file-type-tag">JPG</span>
+                                <span class="file-type-tag">PNG</span>
+                                <span class="file-type-tag">TIFF</span>
+                            </div>
+                        </div>
+                        <input type="file" id="fileInput" multiple hidden accept=".eml,.pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.bmp,.tiff,.tif,.msg">
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn btn-primary" id="btnProcess" onclick="processFiles()" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9c0-.61-.26-1.2-.72-1.6l-.06-.06a2 2 0 012.83-2.83l.06.06c.4.46.99.72 1.6.72.34 0 .68-.1 1-.3V3a2 2 0 014 0v.09c.32.2.66.3 1 .3.61 0 1.2-.26 1.6-.72l.06-.06a2 2 0 012.83 2.83l-.06.06c-.46.4-.72.99-.72 1.6 0 .34.1.68.3 1H21a2 2 0 010 4h-.09c-.2.32-.3.66-.3 1 0 .61.26 1.2.72 1.6z"/></svg>
+                            Process Files
+                        </button>
+                        <button class="btn btn-danger-outline btn-sm" id="btnClear" onclick="clearAll()" disabled>Clear All</button>
+                    </div>
+                </div>
+
+                <!-- Uploaded Files Card -->
+                <div class="card" id="uploadedSection" style="display:none">
+                    <div class="card-header">
+                        <h3>Uploaded Files</h3>
+                        <span style="font-size:12px; color:var(--gray-400)" id="fileCount">0 files</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="files-grid" id="uploadedFiles"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ Results View ═══ -->
+            <div class="view" id="view-results">
+                <!-- Duplicates Banner -->
+                <div class="banner warning" id="duplicatesBox">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <div id="duplicatesText"></div>
+                </div>
+
+                <!-- Failed Files Banner -->
+                <div class="banner error-banner" id="failedBox">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    <div id="failedText"></div>
+                </div>
+
+                <!-- Generate Outputs Bar -->
+                <div class="generate-bar" id="generateBar" style="display:none">
+                    <div class="gen-info">
+                        <h4>Generate Output Files</h4>
+                        <p>Create the Master PDF, P-Number Index (Excel), and Text Extraction file from the sorted documents above</p>
+                    </div>
+                    <button class="btn-generate" id="btnGenerate" onclick="generateOutputs()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><polyline points="8 11 12 15 16 11"/><path d="M20 21H4"/><rect x="4" y="17" width="16" height="4" rx="1" fill="none"/></svg>
+                        Generate Outputs
+                    </button>
+                </div>
+
+                <!-- Download Cards -->
+                <div class="downloads-grid" id="downloadsGrid" style="display:none">
+                    <a class="download-card disabled" id="dl-master" href="/download/master_pdf">
+                        <div class="dl-icon pdf-icon">
+                            <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9,15 12,12 15,15"/></svg>
+                        </div>
+                        <div class="dl-info">
+                            <h4>Master PDF</h4>
+                            <p>All documents combined in date order</p>
+                            <div class="dl-size" id="dl-master-size">--</div>
+                        </div>
+                    </a>
+                    <a class="download-card disabled" id="dl-index" href="/download/index">
+                        <div class="dl-icon excel-icon">
+                            <svg viewBox="0 0 24 24" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+                        </div>
+                        <div class="dl-info">
+                            <h4>P-Number Index</h4>
+                            <p>Excel file with P-numbers, dates & page ranges</p>
+                            <div class="dl-size" id="dl-index-size">--</div>
+                        </div>
+                    </a>
+                    <a class="download-card disabled" id="dl-text" href="/download/text">
+                        <div class="dl-icon text-icon">
+                            <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                        </div>
+                        <div class="dl-info">
+                            <h4>Text Extraction</h4>
+                            <p>Full extracted text with P-number references</p>
+                            <div class="dl-size" id="dl-text-size">--</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Results Table Card -->
+                <div class="card" id="resultsCard" style="display:none">
+                    <div class="card-header">
+                        <h3>Sorted Documents <span style="font-weight:400; color:var(--gray-400); font-size:13px">(Chronological Order)</span></h3>
+                        <div style="display:flex; align-items:center; gap:12px">
+                            <input type="text" id="searchInput" placeholder="Search documents..." oninput="filterAndPaginate()" style="
+                                padding: 7px 12px;
+                                border: 1px solid var(--gray-300);
+                                border-radius: 6px;
+                                font-size: 13px;
+                                font-family: inherit;
+                                width: 240px;
+                                outline: none;
+                            ">
+                            <select id="typeFilter" onchange="filterAndPaginate()" style="
+                                padding: 7px 10px;
+                                border: 1px solid var(--gray-300);
+                                border-radius: 6px;
+                                font-size: 13px;
+                                font-family: inherit;
+                                outline: none;
+                                color: var(--gray-600);
+                            ">
+                                <option value="">All types</option>
+                                <option value="EML">EML</option>
+                                <option value="PDF">PDF</option>
+                                <option value="DOC">DOC</option>
+                            </select>
+                            <span style="font-size:12px; color:var(--gray-400)" id="resultCount">0 documents</span>
+                        </div>
+                    </div>
+                    <!-- Selection Bar -->
+                    <div class="selection-bar" id="selectionBar">
+                        <strong id="selCount">0</strong> document(s) selected
+                        <button class="sel-btn" onclick="selectAllVisible()">Select All</button>
+                        <button class="sel-btn" onclick="clearSelection()">Clear</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:36px"><input type="checkbox" class="row-checkbox" id="selectAllCb" onchange="toggleSelectAll(this)"></th>
+                                    <th>P-Number</th>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Filename</th>
+                                    <th>Sender</th>
+                                    <th>Recipient</th>
+                                    <th>Subject</th>
+                                    <th style="text-align:center">Pages</th>
+                                    <th>Page Range</th>
+                                    <th>Attachments</th>
+                                    <th style="width:60px"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody"></tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination -->
+                    <div class="pagination-bar" id="paginationBar">
+                        <div class="page-info" id="pageInfo">Showing 0-0 of 0</div>
+                        <div style="display:flex; align-items:center; gap:12px">
+                            <div class="pagination-controls" id="pageControls"></div>
+                            <label style="font-size:12px; color:var(--gray-500)">
+                                Per page
+                                <select class="page-size-select" id="pageSizeSelect" onchange="changePageSize()">
+                                    <option value="25">25</option>
+                                    <option value="50" selected>50</option>
+                                    <option value="100">100</option>
+                                    <option value="0">All</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="resultsEmpty">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                        </div>
+                        <h4>No documents processed yet</h4>
+                        <p>Upload files and click "Process Files" to begin</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-overlay" id="previewModal" onclick="if(event.target===this)closePreview()">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">
+                <span class="p-num" id="previewPnum"></span>
+                <h3 id="previewFilename"></h3>
+            </div>
+            <button class="modal-close" onclick="closePreview()">&times;</button>
+        </div>
+        <div class="modal-body" id="previewBody">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                Loading preview...
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="modal-doc-nav">
+                <button onclick="prevDoc()" id="prevDocBtn" disabled>&lsaquo; Prev Doc</button>
+                <span id="previewDocIndex"></span>
+                <button onclick="nextDoc()" id="nextDocBtn" disabled>Next Doc &rsaquo;</button>
+            </div>
+            <div class="modal-page-info" id="previewPageInfo">Page 1 of 1</div>
+            <div class="modal-nav">
+                <button onclick="prevPage()" id="prevPageBtn" disabled>&lsaquo; Prev</button>
+                <button onclick="nextPage()" id="nextPageBtn" disabled>Next &rsaquo;</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+
+    // ─── Navigation ───
+    function switchView(view) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('view-' + view).classList.add('active');
+        document.getElementById('nav-' + view).classList.add('active');
+
+        if (view === 'upload') {
+            document.getElementById('page-title').textContent = 'Upload Documents';
+            document.getElementById('page-subtitle').textContent = 'Upload your files to begin processing';
+        } else {
+            document.getElementById('page-title').textContent = 'Sorted Documents';
+            document.getElementById('page-subtitle').textContent = 'Documents sorted in chronological order with P-numbers assigned';
+        }
+    }
+
+    // ─── Drag & Drop ───
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        uploadFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', () => {
+        uploadFiles(fileInput.files);
+        fileInput.value = '';
+    });
+
+    // ─── Upload ───
+    function uploadFiles(files) {
+        const formData = new FormData();
+        for (let f of files) formData.append('files', f);
+
+        const bar = document.getElementById('progressBar');
+        const fill = bar.querySelector('.fill');
+        bar.classList.add('active');
+        bar.classList.remove('indeterminate');
+        fill.style.width = '0%';
+
+        showToast('info', '<div class="spinner"></div> Uploading ' + files.length + ' file(s)... 0%');
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/upload');
+
+        xhr.upload.addEventListener('progress', (e) => {
+            if (e.lengthComputable) {
+                const pct = Math.round((e.loaded / e.total) * 100);
+                fill.style.width = pct + '%';
+                showToast('info', '<div class="spinner"></div> Uploading ' + files.length + ' file(s)... ' + pct + '%');
+            }
+        });
+
+        xhr.addEventListener('load', () => {
+            bar.classList.remove('active');
+            fill.style.width = '100%';
+            try {
+                const data = JSON.parse(xhr.responseText);
+                showToast('success', 'Uploaded ' + data.count + ' file(s) successfully');
+            } catch(e) {
+                showToast('success', 'Upload complete');
+            }
+            refreshFileList();
+        });
+
+        xhr.addEventListener('error', () => {
+            bar.classList.remove('active');
+            showToast('error', 'Upload failed — check your connection');
+        });
+
+        xhr.send(formData);
+    }
+
+    // ─── File List ───
+    function refreshFileList() {
+        fetch('/files')
+            .then(r => r.json())
+            .then(data => {
+                const container = document.getElementById('uploadedFiles');
+                const section = document.getElementById('uploadedSection');
+                const count = document.getElementById('fileCount');
+
+                document.getElementById('stat-uploaded').textContent = data.count;
+
+                if (data.count === 0) {
+                    section.style.display = 'none';
+                    document.getElementById('btnProcess').disabled = true;
+                    document.getElementById('btnClear').disabled = true;
+                    return;
+                }
+
+                section.style.display = 'block';
+                document.getElementById('btnProcess').disabled = false;
+                document.getElementById('btnClear').disabled = false;
+                count.textContent = data.count + ' files';
+
+                container.innerHTML = data.files.map(f => {
+                    const cls = iconClass(f.type);
+                    return `<div class="file-item">
+                        <div class="file-type-icon ${cls}">${f.type}</div>
+                        <div class="file-meta">
+                            <div class="fname" title="${f.name}">${f.name}</div>
+                            <div class="fsize">${fmtSize(f.size)}</div>
+                        </div>
+                        <button class="file-del" onclick="deleteFile('${f.name}')" title="Remove">&times;</button>
+                    </div>`;
+                }).join('');
+            });
+    }
+
+    function deleteFile(name) {
+        fetch('/delete/' + encodeURIComponent(name), { method: 'DELETE' })
+            .then(r => r.json())
+            .then(() => refreshFileList());
+    }
+
+    function clearAll() {
+        if (!confirm('Remove all uploaded files and results?')) return;
+        fetch('/clear', { method: 'POST' })
+            .then(r => r.json())
+            .then(() => {
+                refreshFileList();
+                document.getElementById('resultsCard').style.display = 'none';
+                document.getElementById('resultsEmpty').style.display = 'block';
+                document.getElementById('duplicatesBox').classList.remove('show');
+                document.getElementById('failedBox').classList.remove('show');
+                document.getElementById('downloadsGrid').style.display = 'none';
+                document.getElementById('generateBar').style.display = 'none';
+                document.getElementById('stat-processed').textContent = '0';
+                document.getElementById('stat-pages').textContent = '0';
+                document.getElementById('stat-duplicates').textContent = '0';
+                document.getElementById('nav-result-count').textContent = '0';
+            });
+    }
+
+    // ─── Process ───
+    let progressInterval = null;
+
+    function processFiles() {
+        const btn = document.getElementById('btnProcess');
+        btn.disabled = true;
+        document.getElementById('progressBar').classList.add('active');
+        showToast('info', '<div class="spinner"></div> Starting processing...');
+
+        // Start pipeline (async on server)
+        fetch('/process', { method: 'POST' })
+            .then(r => r.json())
+            .catch(err => {
+                document.getElementById('progressBar').classList.remove('active');
+                btn.disabled = false;
+                showToast('error', 'Failed to start: ' + err.message);
+            });
+
+        // Poll for progress
+        progressInterval = setInterval(() => {
+            fetch('/progress')
+                .then(r => r.json())
+                .then(p => {
+                    if (p.status === 'processing') {
+                        let msg = '<div class="spinner"></div> ';
+                        msg += `<strong>${p.step}</strong>`;
+                        if (p.total > 0) {
+                            msg += ` &mdash; ${p.current}/${p.total}`;
+                            if (p.filename) msg += ` (${p.filename})`;
+                            msg += ` &mdash; ${p.percent}%`;
+                        }
+                        showToast('info', msg);
+                        // Update progress bar fill
+                        const bar = document.getElementById('progressBar');
+                        const fill = bar.querySelector('.fill');
+                        if (p.percent > 0) {
+                            bar.classList.remove('indeterminate');
+                            fill.style.width = p.percent + '%';
+                        } else {
+                            bar.classList.add('indeterminate');
+                        }
+                    } else if (p.status === 'done') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        document.getElementById('progressBar').classList.remove('active');
+                        btn.disabled = false;
+
+                        // Fetch final results
+                        fetch('/results')
+                            .then(r => r.json())
+                            .then(data => {
+                                const failCount = (data.failed || []).length;
+                                let msg = 'Done! ' + (data.total || data.documents.length) + ' documents processed and sorted.';
+                                if (failCount > 0) msg += ' (' + failCount + ' file(s) failed)';
+                                showToast('success', msg);
+                                renderResults(data.documents, data.duplicates, data.downloads, data);
+                                switchView('results');
+                            });
+                    } else if (p.status === 'error') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        document.getElementById('progressBar').classList.remove('active');
+                        btn.disabled = false;
+                        showToast('error', 'Error: ' + p.step);
+                    }
+                });
+        }, 800);
+    }
+
+    // ─── Generate Outputs ───
+    function generateOutputs() {
+        const btn = document.getElementById('btnGenerate');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div> Generating...';
+        document.getElementById('progressBar').classList.add('active');
+        showToast('info', '<div class="spinner"></div> Generating output files...');
+
+        fetch('/generate', { method: 'POST' })
+            .then(r => r.json())
+            .catch(err => {
+                document.getElementById('progressBar').classList.remove('active');
+                btn.disabled = false;
+                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><polyline points="8 11 12 15 16 11"/><path d="M20 21H4"/><rect x="4" y="17" width="16" height="4" rx="1" fill="none"/></svg> Generate Outputs';
+                showToast('error', 'Failed to start: ' + err.message);
+            });
+
+        // Poll for progress (reuses same mechanism as processFiles)
+        if (progressInterval) clearInterval(progressInterval);
+        progressInterval = setInterval(() => {
+            fetch('/progress')
+                .then(r => r.json())
+                .then(p => {
+                    if (p.status === 'processing') {
+                        let msg = '<div class="spinner"></div> ';
+                        msg += `<strong>${p.step}</strong>`;
+                        if (p.total > 0) {
+                            msg += ` &mdash; ${p.current}/${p.total}`;
+                            if (p.filename) msg += ` (${p.filename})`;
+                            msg += ` &mdash; ${p.percent}%`;
+                        }
+                        showToast('info', msg);
+                        const bar = document.getElementById('progressBar');
+                        const fill = bar.querySelector('.fill');
+                        if (p.percent > 0) {
+                            bar.classList.remove('indeterminate');
+                            fill.style.width = p.percent + '%';
+                        } else {
+                            bar.classList.add('indeterminate');
+                        }
+                    } else if (p.status === 'done') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        document.getElementById('progressBar').classList.remove('active');
+                        btn.disabled = false;
+                        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><polyline points="8 11 12 15 16 11"/><path d="M20 21H4"/><rect x="4" y="17" width="16" height="4" rx="1" fill="none"/></svg> Generate Outputs';
+
+                        // Refresh results and auto-download Master PDF
+                        fetch('/results')
+                            .then(r => r.json())
+                            .then(data => {
+                                showToast('success', 'Output files generated! Downloading Master PDF...');
+                                renderResults(data.documents, data.duplicates, data.downloads, data);
+
+                                // Auto-download Master PDF
+                                const link = document.createElement('a');
+                                link.href = '/download/master_pdf';
+                                link.download = 'Master_Bundle.pdf';
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            });
+                    } else if (p.status === 'error') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        document.getElementById('progressBar').classList.remove('active');
+                        btn.disabled = false;
+                        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><polyline points="8 11 12 15 16 11"/><path d="M20 21H4"/><rect x="4" y="17" width="16" height="4" rx="1" fill="none"/></svg> Generate Outputs';
+                        showToast('error', 'Error: ' + p.step);
+                    }
+                });
+        }, 800);
+    }
+
+    // ─── State ───
+    let allDocuments = [];
+    let filteredDocs = [];
+    let selectedSet = new Set();
+    let currentPage = 1;
+    let pageSize = 50;
+
+    // ─── Render Results ───
+    function renderResults(documents, duplicates, downloads, data) {
+        allDocuments = documents || [];
+        document.getElementById('stat-processed').textContent = allDocuments.length;
+        document.getElementById('nav-result-count').textContent = allDocuments.length;
+        let totalPages = 0;
+        allDocuments.forEach(d => totalPages += d.page_count);
+        document.getElementById('stat-pages').textContent = totalPages;
+        document.getElementById('stat-duplicates').textContent = duplicates ? duplicates.length : 0;
+
+        const generateBar = document.getElementById('generateBar');
+        generateBar.style.display = allDocuments.length > 0 ? 'flex' : 'none';
+
+        // Download cards
+        const dlGrid = document.getElementById('downloadsGrid');
+        if (downloads) {
+            dlGrid.style.display = 'grid';
+            const dlMap = {
+                'master_pdf': { el: 'dl-master', sizeEl: 'dl-master-size' },
+                'index':      { el: 'dl-index',  sizeEl: 'dl-index-size' },
+                'text':       { el: 'dl-text',   sizeEl: 'dl-text-size' },
+            };
+            for (const [key, cfg] of Object.entries(dlMap)) {
+                const card = document.getElementById(cfg.el);
+                const sizeEl = document.getElementById(cfg.sizeEl);
+                if (downloads[key]) {
+                    card.classList.remove('disabled');
+                    sizeEl.textContent = fmtSize(downloads[key].size);
+                } else {
+                    card.classList.add('disabled');
+                    sizeEl.textContent = '--';
+                }
+            }
+        }
+
+        // Duplicates
+        const dupBox = document.getElementById('duplicatesBox');
+        if (duplicates && duplicates.length > 0) {
+            dupBox.classList.add('show');
+            document.getElementById('duplicatesText').innerHTML =
+                '<strong>Duplicates removed (' + duplicates.length + '):</strong> ' + duplicates.join(', ');
+        } else {
+            dupBox.classList.remove('show');
+        }
+
+        // Failed files
+        const failedBox = document.getElementById('failedBox');
+        const failed = (data && data.failed) ? data.failed : [];
+        if (failed.length > 0) {
+            failedBox.classList.add('show');
+            let failedHtml = '<strong>Failed files (' + failed.length + '):</strong><br>';
+            failedHtml += failed.map(f => f.filename + ' — ' + f.reason).join('<br>');
+            document.getElementById('failedText').innerHTML = failedHtml;
+        } else {
+            failedBox.classList.remove('show');
+        }
+
+        document.getElementById('resultsEmpty').style.display = 'none';
+        document.getElementById('resultsCard').style.display = 'flex';
+
+        currentPage = 1;
+        selectedSet.clear();
+        updateSelectionBar();
+        filterAndPaginate();
+    }
+
+    // ─── Filter + Paginate ───
+    function filterAndPaginate() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const typeFilter = document.getElementById('typeFilter').value;
+
+        filteredDocs = allDocuments.filter(d => {
+            const text = [d.p_number, d.date, d.type, d.filename, d.sender, d.recipient, d.subject].join(' ').toLowerCase();
+            const matchSearch = !query || text.includes(query);
+            const matchType = !typeFilter || d.type === typeFilter;
+            return matchSearch && matchType;
+        });
+
+        const total = filteredDocs.length;
+        const effectiveSize = pageSize === 0 ? total : pageSize;
+        const totalPgs = Math.max(1, Math.ceil(total / effectiveSize));
+        if (currentPage > totalPgs) currentPage = totalPgs;
+
+        const start = (currentPage - 1) * effectiveSize;
+        const end = pageSize === 0 ? total : Math.min(start + effectiveSize, total);
+        const pageDocs = filteredDocs.slice(start, end);
+
+        document.getElementById('resultCount').textContent = total + ' documents';
+        document.getElementById('pageInfo').innerHTML =
+            `Showing <strong>${total > 0 ? start + 1 : 0}-${end}</strong> of <strong>${total}</strong>`;
+
+        renderTableRows(pageDocs);
+        renderPaginationControls(totalPgs);
+    }
+
+    function renderTableRows(docs) {
+        const body = document.getElementById('resultsBody');
+        body.innerHTML = docs.map(d => {
+            const tc = d.type.toLowerCase();
+            const checked = selectedSet.has(d.p_number) ? 'checked' : '';
+            const selClass = selectedSet.has(d.p_number) ? 'selected' : '';
+            const atts = d.attachments && d.attachments.length > 0
+                ? '<div class="att-tags">' + d.attachments.map(a => `<span class="att-tag" title="${a}">${a}</span>`).join('') + '</div>'
+                : '<span class="att-none">--</span>';
+
+            return `<tr class="${selClass}" data-p="${d.p_number}">
+                <td><input type="checkbox" class="row-checkbox" ${checked} onchange="toggleRow('${d.p_number}', this)"></td>
+                <td><span class="p-num">${d.p_number}</span></td>
+                <td class="date-cell">${d.date}</td>
+                <td><span class="type-tag ${tc}">${d.type}</span></td>
+                <td class="fname">${d.filename}</td>
+                <td class="sender-cell" title="${d.sender}">${truncate(d.sender, 28)}</td>
+                <td class="recipient-cell" title="${d.recipient}">${truncate(d.recipient, 28)}</td>
+                <td class="subject-cell" title="${d.subject}">${truncate(d.subject, 35)}</td>
+                <td style="text-align:center; font-weight:600">${d.page_count}</td>
+                <td><span class="page-range">${d.page_range}</span></td>
+                <td>${atts}</td>
+                <td><button class="preview-btn" onclick="openPreview('${d.p_number}')">Preview</button></td>
+            </tr>`;
+        }).join('');
+
+        // Scroll table to top on page change
+        document.querySelector('.table-wrapper').scrollTop = 0;
+    }
+
+    function renderPaginationControls(totalPgs) {
+        const ctrl = document.getElementById('pageControls');
+        if (totalPgs <= 1) { ctrl.innerHTML = ''; return; }
+
+        let html = `<button onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>&lsaquo;</button>`;
+
+        const maxBtns = 7;
+        let startP = Math.max(1, currentPage - Math.floor(maxBtns / 2));
+        let endP = Math.min(totalPgs, startP + maxBtns - 1);
+        if (endP - startP < maxBtns - 1) startP = Math.max(1, endP - maxBtns + 1);
+
+        if (startP > 1) {
+            html += `<button onclick="goPage(1)">1</button>`;
+            if (startP > 2) html += `<button disabled>...</button>`;
+        }
+        for (let i = startP; i <= endP; i++) {
+            html += `<button onclick="goPage(${i})" class="${i === currentPage ? 'active' : ''}">${i}</button>`;
+        }
+        if (endP < totalPgs) {
+            if (endP < totalPgs - 1) html += `<button disabled>...</button>`;
+            html += `<button onclick="goPage(${totalPgs})">${totalPgs}</button>`;
+        }
+
+        html += `<button onclick="goPage(${currentPage + 1})" ${currentPage === totalPgs ? 'disabled' : ''}>&rsaquo;</button>`;
+        ctrl.innerHTML = html;
+    }
+
+    function goPage(p) {
+        currentPage = p;
+        filterAndPaginate();
+    }
+
+    function changePageSize() {
+        pageSize = parseInt(document.getElementById('pageSizeSelect').value);
+        currentPage = 1;
+        filterAndPaginate();
+    }
+
+    // ─── Selection ───
+    function toggleRow(pNum, cb) {
+        if (cb.checked) {
+            selectedSet.add(pNum);
+            cb.closest('tr').classList.add('selected');
+        } else {
+            selectedSet.delete(pNum);
+            cb.closest('tr').classList.remove('selected');
+        }
+        updateSelectionBar();
+    }
+
+    function toggleSelectAll(cb) {
+        const rows = document.querySelectorAll('#resultsBody tr');
+        rows.forEach(row => {
+            const pNum = row.dataset.p;
+            const rowCb = row.querySelector('.row-checkbox');
+            if (cb.checked) {
+                selectedSet.add(pNum);
+                rowCb.checked = true;
+                row.classList.add('selected');
+            } else {
+                selectedSet.delete(pNum);
+                rowCb.checked = false;
+                row.classList.remove('selected');
+            }
+        });
+        updateSelectionBar();
+    }
+
+    function selectAllVisible() {
+        filteredDocs.forEach(d => selectedSet.add(d.p_number));
+        document.getElementById('selectAllCb').checked = true;
+        filterAndPaginate();
+        updateSelectionBar();
+    }
+
+    function clearSelection() {
+        selectedSet.clear();
+        document.getElementById('selectAllCb').checked = false;
+        filterAndPaginate();
+        updateSelectionBar();
+    }
+
+    function updateSelectionBar() {
+        const bar = document.getElementById('selectionBar');
+        const count = selectedSet.size;
+        if (count > 0) {
+            bar.classList.add('show');
+            document.getElementById('selCount').textContent = count;
+        } else {
+            bar.classList.remove('show');
+        }
+    }
+
+    // ─── Toast ───
+    function showToast(type, html) {
+        const toast = document.getElementById('toast');
+        toast.className = 'toast ' + type;
+        toast.innerHTML = html;
+        setTimeout(() => toast.classList.add('show'), 10);
+        if (type !== 'info') {
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+    }
+
+    // ─── Preview ───
+    let previewPnum = '';
+    let previewPage = 1;
+    let previewTotalPages = 1;
+
+    function openPreview(pNum) {
+        previewPnum = pNum;
+        previewPage = 1;
+
+        const doc = allDocuments.find(d => d.p_number === pNum);
+        document.getElementById('previewPnum').textContent = pNum;
+        document.getElementById('previewFilename').textContent = doc ? doc.filename : '';
+
+        // Update doc navigation
+        updateDocNav();
+
+        document.getElementById('previewModal').classList.add('show');
+        document.getElementById('previewBody').innerHTML =
+            '<div class="loading-spinner"><div class="spinner"></div>Loading preview...</div>';
+
+        // Get page count then load first page
+        fetch('/preview/' + pNum)
+            .then(r => r.json())
+            .then(data => {
+                previewTotalPages = data.pages;
+                loadPreviewPage();
+            })
+            .catch(() => {
+                document.getElementById('previewBody').innerHTML =
+                    '<div class="loading-spinner" style="color:var(--danger)">Failed to load document</div>';
+            });
+    }
+
+    function loadPreviewPage() {
+        const body = document.getElementById('previewBody');
+        body.innerHTML = '<div class="loading-spinner"><div class="spinner"></div>Loading page ' + previewPage + '...</div>';
+
+        const img = new Image();
+        img.onload = () => {
+            body.innerHTML = '';
+            body.appendChild(img);
+            body.scrollTop = 0;
+            updatePageControls();
+        };
+        img.onerror = () => {
+            body.innerHTML = '<div class="loading-spinner" style="color:var(--danger)">Failed to load page</div>';
+        };
+        img.src = '/preview/' + previewPnum + '/page/' + previewPage;
+        img.alt = previewPnum + ' page ' + previewPage;
+    }
+
+    function updatePageControls() {
+        document.getElementById('previewPageInfo').innerHTML =
+            `Page <strong>${previewPage}</strong> of <strong>${previewTotalPages}</strong>`;
+        document.getElementById('prevPageBtn').disabled = previewPage <= 1;
+        document.getElementById('nextPageBtn').disabled = previewPage >= previewTotalPages;
+    }
+
+    function updateDocNav() {
+        const idx = allDocuments.findIndex(d => d.p_number === previewPnum);
+        const total = allDocuments.length;
+        document.getElementById('previewDocIndex').textContent = (idx + 1) + ' / ' + total;
+        document.getElementById('prevDocBtn').disabled = idx <= 0;
+        document.getElementById('nextDocBtn').disabled = idx >= total - 1;
+    }
+
+    function prevPage() {
+        if (previewPage > 1) { previewPage--; loadPreviewPage(); }
+    }
+
+    function nextPage() {
+        if (previewPage < previewTotalPages) { previewPage++; loadPreviewPage(); }
+    }
+
+    function prevDoc() {
+        const idx = allDocuments.findIndex(d => d.p_number === previewPnum);
+        if (idx > 0) openPreview(allDocuments[idx - 1].p_number);
+    }
+
+    function nextDoc() {
+        const idx = allDocuments.findIndex(d => d.p_number === previewPnum);
+        if (idx < allDocuments.length - 1) openPreview(allDocuments[idx + 1].p_number);
+    }
+
+    function closePreview() {
+        document.getElementById('previewModal').classList.remove('show');
+    }
+
+    // Keyboard navigation for preview
+    document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('previewModal').classList.contains('show')) return;
+        if (e.key === 'Escape') closePreview();
+        else if (e.key === 'ArrowLeft') prevPage();
+        else if (e.key === 'ArrowRight') nextPage();
+        else if (e.key === 'ArrowUp') { e.preventDefault(); prevDoc(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); nextDoc(); }
+    });
+
+    // ─── Helpers ───
+    function iconClass(type) {
+        type = type.toLowerCase();
+        if (type === 'eml') return 'eml';
+        if (type === 'pdf') return 'pdf';
+        if (type === 'doc' || type === 'docx') return 'doc';
+        if (['jpg','jpeg','png','gif','bmp','tiff','tif'].includes(type)) return 'img';
+        return 'other';
+    }
+
+    function fmtSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function truncate(str, max) {
+        if (!str || str.length <= max) return str || '';
+        return str.substring(0, max) + '...';
+    }
+
+    // ─── Init ───
+    refreshFileList();
+
+    // Load previous results if available
+    fetch('/results')
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'done' && data.documents && data.documents.length > 0) {
+                renderResults(data.documents, data.duplicates, data.downloads, data);
+                document.getElementById('nav-result-count').textContent = data.documents.length;
+            }
+        })
+        .catch(() => {});
+</script>
+
+</body>
+</html>

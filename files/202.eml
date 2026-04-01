@@ -1,0 +1,125 @@
+Return-Path: no_reply@fr.ch
+Delivered-To: anthony@m8s.world
+X-FDA: 80708052810.09.B15EEC6
+Received: from smta1.fr.ch (mail.fr.ch [156.25.4.9])
+	by imf07.b.hostedemail.com (Postfix) with ESMTP id 1D503A000E
+	for <anthony@m8s.world>; Sat, 22 Apr 2023 06:30:22 +0000 (UTC)
+Authentication-Results: imf07.b.hostedemail.com;
+	dkim=pass header.d=fr.ch header.s=default header.b=HO6ItmyQ;
+	dmarc=none;
+	spf=pass (imf07.b.hostedemail.com: domain of no_reply@fr.ch designates 156.25.4.9 as permitted sender) smtp.mailfrom=no_reply@fr.ch
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=hostedemail.com;
+	s=arc-20220608; t=1682145024;
+	h=from:from:sender:sender:reply-to:reply-to:subject:subject:date:date:
+	 message-id:message-id:to:to:cc:mime-version:mime-version:
+	 content-type:content-type:
+	 content-transfer-encoding:content-transfer-encoding:in-reply-to:
+	 references:dkim-signature; bh=k1fgLwa3jnarxlRHIGlJvBhVWvCU5VxbdxYYirGPZ5Y=;
+	b=FBv+vuay1f/HFNxCB+TEipi+8mthAZgon4eIX+Rslcszet7E1ALAt5BFBP2QWh+HTicdL9
+	2uO3sxv/hEzgexDtg/DZ7owRWqPfew6FP0mkR8Pc+zXSZKD7g+Y2aujkGhBNYeSrSEJC4a
+	zXDNs8FPcBDBihL8hgmeHw4IkQsc4Jg=
+ARC-Authentication-Results: i=1;
+	imf07.b.hostedemail.com;
+	dkim=pass header.d=fr.ch header.s=default header.b=HO6ItmyQ;
+	dmarc=none;
+	spf=pass (imf07.b.hostedemail.com: domain of no_reply@fr.ch designates 156.25.4.9 as permitted sender) smtp.mailfrom=no_reply@fr.ch
+ARC-Seal: i=1; s=arc-20220608; d=hostedemail.com; t=1682145024; a=rsa-sha256;
+	cv=none;
+	b=6MhYTc458MRDT2sTzvBJJeaYxqydYwEJ4xL+Yw2l2j9U02L5jS7FiHhuVy1GrLcpaeGNMo
+	jvnes4QN7oSHgDobBbVrdKjvoCOjXNlpjmKzL58eRUMJyOvt1xXMhcqkXx9rZa/3ek/JDH
+	3jhux6Li0jg60aE33npQcFFJYNrhiSc=
+Received: from smta1.fr.ch (unknown [127.0.0.1])
+	by IMSVA (Postfix) with ESMTP id 2D66878047
+	for <anthony@m8s.world>; Sat, 22 Apr 2023 08:30:20 +0200 (CEST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=fr.ch; s=default;
+	t=1682145020; bh=k1fgLwa3jnarxlRHIGlJvBhVWvCU5VxbdxYYirGPZ5Y=;
+	h=Date:From:To;
+	b=HO6ItmyQp2R/BtJ3jhb+TxafRU9hHD4lsewU5g1VaHoQLdiiS2pajwTnlctwhVg8h
+	 zxyspZ3GPVk8FYDc3uIrfYJqznHvLUUX0z7piOOcUhjAodmSZmDj2GEKUWN/xzBc1N
+	 7AwYT7h/v/383AT6efKljViGnCnptwCUQoqep3u51cfx9pNdKcwF/aL/r1NnB7tnR9
+	 64W8XXpIs6Qy6IwtUXl8c0Eu/f/uhDJn9uoop5K44W78OhLLjZjR5Gy9/wxDZA7hwC
+	 9OGW26gTZ44tGE09SrLbdThhTMnUv+PvLLzUM0M+CRxtTMekfKzaFCZCdPNtsBYHaV
+	 ANQcskLnksFDw==
+Received: from smta1.fr.ch (unknown [127.0.0.1])
+	by IMSVA (Postfix) with ESMTP id 1A7F078042
+	for <anthony@m8s.world>; Sat, 22 Apr 2023 08:30:20 +0200 (CEST)
+Received: from [127.0.0.1] (unknown [35.157.127.76])
+	by smta1.fr.ch (Postfix) with ESMTP
+	for <anthony@m8s.world>; Sat, 22 Apr 2023 08:30:19 +0200 (CEST)
+Sender: Etat de Fribourg - Staat Freiburg <no_reply@fr.ch>
+Message-ID: <e00301f163690b9a37706d4aad4d0031@www.fr.ch>
+Date: Sat, 22 Apr 2023 08:30:19 +0200
+Subject: Votre demande / Ihre Anfrage
+From: Etat de Fribourg - Staat Freiburg <no_reply@fr.ch>
+Reply-to: no_reply@fr.ch
+To: anthony@m8s.world
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8; format=flowed
+Content-Transfer-Encoding: quoted-printable
+X-Mailer: Drupal
+X-TM-AS-GCONF: 00
+X-Rspam-User: 
+X-Rspamd-Queue-Id: 1D503A000E
+X-Rspamd-Server: rspam04
+X-Spam-Status: No, score=1.97
+X-Stat-Signature: quogw19kbneg7ro1hy3obo89ax557mkd
+X-HE-Tag: 1682145022-599809
+X-HE-Meta: U2FsdGVkX1/VwI8BsQZfLW3nCrmzpyuT2pLrSm8Jzf95aerjdy098OASL86j6nwhM8jsioToA29w1/012gAunPBroMhxxZWyOwPw9OocwTZmU7aFwNU9GwsBp6dfqUvmHl//3SFcsoiQKxzkhFblYXEDBWq5dy0LvjDFv9LOFRqEKIy9J1X2Nc80ZMiOWPkY6cBmL75yp0O3Bh9oqwUikrhtTNYGmfrbsWbDxzkk2GpmLI/OJE1MCFS7OZS+GEtrg88wdfl6EUDmhrJDhwk8PfvjB7PdaHTl/SWE9RLxMQB22jZLI18jtbaH+q5UGBbkzIUpMCL/jI7A8cXroG4g5rloRi3KmZFDdFxKgb3lQ/uhhEUIsj+dfnFhkGRkO4CAFbyAzLBFl+G7ULLA8ckJVG1aMYUKCe5jYnilHAjKq7SA3ybM2QpX+l8QPSgA0HLEiZKQvGR/waE5K2JomudGpkCznuR0CMYJyje7tPnZG8RPTnhjwMOGzEs97zhlIv1h
+
+<html>
+<head>
+<style type=3D"text/css">
+table tr td {
+  font-family: Arial;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<div>
+  <table width=3D"800px" cellpadding=3D"0" cellspacing=3D"0">
+    <tr>
+      <td>
+        <div style=3D"padding: 0px 0px 0px 0px;">
+          <p>Bonjour,</p>
+<p>Nous vous remercions de votre demande que nous allons traiter dans les=
+ plus brefs d=C3=A9lais.</p>
+<p>Meilleures salutations.</p>
+<p>__<br /><strong>Offices des poursuites et Office des faillites</strong>=
+<br />
+ETAT DE FRIBOURG<br />
+STAAT FREIBURG<br /><a href=3D"https://www.fr.ch/?mtm_campaign=3DWebform&a=
+mp;mtm_source=3Demail&amp;mtm_cid=3Dgeneral_contact">www.fr.ch</a></p>
+<hr /><p>Soumis le Sam 22.04.2023 - 08:30. Les valeurs soumises sont:</p>
+<blockquote><p>  Direction / Services<br />Offices des poursuites et Office=
+ des faillites</p>
+<p>  Votre nom<br />Anthony</p>
+<p>  Votre pr=C3=A9nom<br />Bain</p>
+<p>  Votre courriel<br /><a href=3D"mailto:anthony@m8s.world">anthony@m8s.w=
+orld</a></p>
+<p>  T=C3=A9l=C3=A9phone<br /><a href=3D"tel:07907948656">07907948656</a></=
+p>
+<p>  Adresse, No<br />12 Brooke's Taylor Court</p>
+<p>  NPA, Lieu<br />OX11UB</p>
+<p>  Objet de la demande<br />Information required</p>
+<p>  Message<br />Cher Monsieur/Madame,</p>
+<p>J'ai des probl=C3=A8mes s=C3=A9rieux concernant la gestion de votre bure=
+au en ce qui concerne la faillite et la non-faillite de Bain Internation=
+al Trading &amp; Development SA. Dans le cadre de la demande d'informati=
+on que j'ai d=C3=A9j=C3=A0 envoy=C3=A9e =C3=A0 votre bureau, veuillez fo=
+urnir une copie de l'ordonnance judiciaire qui a permis =C3=A0 votre bure=
+au de transf=C3=A9rer des biens saisis au nom d'Anthony Bain =C3=A0 Bain I=
+nternational Trading &amp; Development SA pour payer sa dette impay=C3=A9=
+e.</p>
+<p>Cordialement,</p>
+<p>  URL<br />https://www.fr.ch/dsjs/opf/contact</p>
+</blockquote>
+
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+</body>
+</html>
+

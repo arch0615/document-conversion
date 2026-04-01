@@ -1,0 +1,705 @@
+Return-Path: anthony@m8s.world
+Delivered-To: anthony@m8s.world
+X-FDA: 82573892730.07.AF36438
+Received: from mail-qt1-f198.google.com (mail-qt1-f198.google.com [209.85.160.198])
+	by imf08.b.hostedemail.com (Postfix) with ESMTP id DCA0616000D
+	for <anthony@m8s.world>; Tue, 17 Sep 2024 10:43:02 +0000 (UTC)
+Authentication-Results: imf08.b.hostedemail.com;
+	dkim=none;
+	spf=none (imf08.b.hostedemail.com: domain of anthony@m8s.world has no SPF policy when checking 209.85.160.198) smtp.mailfrom=anthony@m8s.world;
+	dmarc=none;
+	arc=pass ("google.com:s=arc-20240605:i=2")
+ARC-Message-Signature: i=3; a=rsa-sha256; c=relaxed/relaxed; d=hostedemail.com;
+	s=arc-20220608; t=1726569670;
+	h=from:from:sender:reply-to:reply-to:subject:subject:date:date:
+	 message-id:message-id:to:to:cc:mime-version:mime-version:
+	 content-type:content-type:content-transfer-encoding:
+	 in-reply-to:in-reply-to:references:references;
+	bh=hllJu4cvdApzoRfKiH8W4gsVvm5uH5m49U/UKJSAgqM=;
+	b=kD0SMp89cCdN8dsRnnwl/GtThiql2BlAk8EzN3kMkVLMpVKnH8/Qn+hTf/kU3gbBAjq+Ud
+	XKL8r4jnLF0hbid44m16CnCmL2pBkLLAeFMoBOdZx53wwqvGnUkSEvDlKAFoy82ODieCxs
+	Qa92qsxGZy7MUB5hsi19cwaLQK52sWI=
+ARC-Authentication-Results: i=3;
+	imf08.b.hostedemail.com;
+	dkim=none;
+	spf=none (imf08.b.hostedemail.com: domain of anthony@m8s.world has no SPF policy when checking 209.85.160.198) smtp.mailfrom=anthony@m8s.world;
+	dmarc=none;
+	arc=pass ("google.com:s=arc-20240605:i=2")
+ARC-Seal: i=3; s=arc-20220608; d=hostedemail.com; t=1726569670; a=rsa-sha256;
+	cv=pass;
+	b=sMxX7A+2+1bWTCW+PrjOHboAwNGVUT888tdIMMVu3czMhlOiEImws8K0cXb9oNR17dM4gH
+	DuRsMTQIdb646vgNQZu5kkT8tDo+160nU0p/B48D9QZp7uv5NnrQlSelDEnEJSZIGXzobe
+	7zFXL7nFns2qS7hUZiMGC2SOs9OXEsE=
+Received: by mail-qt1-f198.google.com with SMTP id d75a77b69052e-45828d941f1so89207721cf.3
+        for <anthony@m8s.world>; Tue, 17 Sep 2024 03:43:02 -0700 (PDT)
+ARC-Seal: i=2; a=rsa-sha256; t=1726569782; cv=pass;
+        d=google.com; s=arc-20240605;
+        b=JiPDqSTaHSNbumapmpGTkZIuawoy8Mga+gZL12jw8hLg3AgWjCN/BLKgRSabdUHI1h
+         gKq3xflLMyEGIl3909YId9LqBOJiU1Yk4/kaiOyT9O/vupFY95RJ9HtMMkVbjwKxD3Xv
+         kJJY/HnMN7gXyBl654OocRZmu9MIDt7a7qlserblbJd3/tc7kzsBAg+HVWrBqEerKYHI
+         q640Bfhzqs3tNmNJ3jh5hYNLl3ARRI45oJK2sO5miVo3xlsE4krMK0djc5OLQ9CtYRGQ
+         zsBUlCgcUUQUmmrKW1K7UBH4La6ASbcWkNY5wZymD2l2HiDcIsHBIj5kAc0r7zXQJmmQ
+         Bn8A==
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=message-id:references:in-reply-to:mail-reply-to:reply-to:subject:to
+         :from:date:mime-version;
+        bh=hllJu4cvdApzoRfKiH8W4gsVvm5uH5m49U/UKJSAgqM=;
+        fh=hTiYqOC170r4j/swq6Ud0bb34yS+e0lV7sgJ4/ncUzE=;
+        b=G0mEAC2ZFb3qFcuR7pOxpdR2hsUboYIzw+DFAqMAtY9RdB1NUNVxVERrLq+6Osw4E2
+         OKABfW7XD3NZ3Hbv1nQSCn7ZksqLmd8LZKGn/G+jaH/8qxkXpsNLOuaor6lfUJ+Nsf5U
+         UwpkoyClNyMat/Hpv/lGBRqH5OfuHh8UbdGRnyMfBoUo/UdHRbV6SZyuyfzb8Wh7IItp
+         kcwq4j/VQsjdEZhXWzx4fOZy1wMSmgCnlS4hV1oQVVvl8kqLHRO25FqnrIHwL6rVWFYw
+         PPszZXGOCOsowcK1z3UT804g6ubchQy4pwIS+OQGIugIMg/IOtOxkp9kvZqDm5wXZZQD
+         EL8A==;
+        dara=google.com
+ARC-Authentication-Results: i=2; mx.google.com;
+       spf=neutral (google.com: 64.98.42.252 is neither permitted nor denied by best guess record for domain of anthony@m8s.world) smtp.mailfrom=anthony@m8s.world
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20230601; t=1726569782; x=1727174582;
+        h=message-id:references:in-reply-to:mail-reply-to:reply-to:subject:to
+         :from:date:mime-version:x-gm-message-state
+         :x-original-authentication-results:from:to:cc:subject:date
+         :message-id:reply-to;
+        bh=hllJu4cvdApzoRfKiH8W4gsVvm5uH5m49U/UKJSAgqM=;
+        b=dYPwkpCBp9EATQ62oeZrTkiyMnLta2grKPNnoir0JtYyInp1BjgjXLb+pgagXsCdPC
+         VNFWoixUxnSyH78dTF9gp/n/x/oHuTeKClqOHL9EjbJZKMw6alibraT7WwYxKM/8TEZx
+         fa2sRays+9ROFsYz5FXbEOZy1xr1l0saI4WEIu/PJoeAUswUcjCw8NvjedPm9c9ETef5
+         fEtqJbCEyu3ADp28nAnclwi7VKu5JHGWBhN5xGaEGvpjC9Nirv6UxMxEmWm07GsmF40Z
+         RdnoX1Z7EFy3HbZ53diYtrt3qIsfHkutetJbd2cVxXf1XF6zVdP8ipuJToRScD6MGGQ3
+         uhnQ==
+X-Original-Authentication-Results: mx.google.com;       spf=neutral (google.com: 64.98.42.252 is neither permitted nor denied by best guess record for domain of anthony@m8s.world) smtp.mailfrom=anthony@m8s.world
+X-Forwarded-Encrypted: i=2; AJvYcCWuHVVVDlMEdVRipnNtqE8dl1ML5nBm3y9P1csAEloOcINeYxUh+jxDM+Z0b9l+d3eJUNoe8cQ4@m8s.world
+X-Gm-Message-State: AOJu0YxNpP34xUeSefji2OoxcQJLejepmYtnRMgDHbTrWQweO+Ss6Ip1
+	s2/nGKuIeuNXhHnDeYwJWubqQ8vcE1iviGeDH3PDaiQldFyMNU4UrVyEv2uN+r5RKpm46incUPn
+	giw6EnDAXCT+iSoN4bsyLsDRk3WfaP2LrJ5c7ManX9CBZekhpxQSpPJTLxsrGxWn0e5qOVFsbEy
+	L14VnW
+X-Received: by 2002:ac8:7f0f:0:b0:451:d859:202d with SMTP id d75a77b69052e-4599d2ba36cmr234986301cf.54.1726569781752;
+        Tue, 17 Sep 2024 03:43:01 -0700 (PDT)
+X-Google-Smtp-Source: AGHT+IFd3Fze4V204XZz+NjsP+yZa1SFyEUr2uKMrnsMlG1P+2fv1InAKBLPrxmIPzVDoS3WhOVz
+X-Received: by 2002:ac8:7f0f:0:b0:451:d859:202d with SMTP id d75a77b69052e-4599d2ba36cmr234985521cf.54.1726569780216;
+        Tue, 17 Sep 2024 03:43:00 -0700 (PDT)
+ARC-Seal: i=1; a=rsa-sha256; t=1726569780; cv=none;
+        d=google.com; s=arc-20240605;
+        b=gqTpNX9+yDjFTA423K1axlcTOIhDYi3jdbL/GJvbLUNaAfgL50ay9CNniIYgN2sBvX
+         8wD1aNb+JD+Dzw/8gUxsUisd+WV86pARPjoIzQoTtPZi5DQR0BwoEha+VomLb+OT9DIm
+         ATu+x2JeNyDxy0lQMG2Bv0EItU9/XkStF1yWeQhgGWmo1BdB/gat9/JoKZGiHDczSPnX
+         NtuiAJUqpGhlgxdjKMNXQYR7eSVgQtu3fP4HfJj/XO/PyDdxjNcN09S1ZjsW2g/UOJ86
+         I9Kx3BdLEoQqhp6rdfWR1caOCNOw2AidnGca0Wtc/XUHFlLKGPFUBHuJkL1yT3xH+4Y7
+         HpjA==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=message-id:references:in-reply-to:mail-reply-to:reply-to:subject:to
+         :from:date:mime-version;
+        bh=hllJu4cvdApzoRfKiH8W4gsVvm5uH5m49U/UKJSAgqM=;
+        fh=lieJA/ZnQPWpc0qCBbAvESI75qfKTfesB50VVQHjpro=;
+        b=Ju7526jY1PTP7Sce5AgckyierzbXjjaM33kMnD8MEQhDWaQcKeoFYlcs6ac071opYq
+         6AoYRhdbcyy+SYVQyV0V27UyqdIFr2WHKXb1i1jKsPybQ69CjBMw5JAJ6+xqr3kxxSMa
+         rKVdDEUcDryaIWWqZpPAu5Os+pubW+sNkxbQqNFpNXonYJh/mS1mFOBhniVY+n0ueC21
+         rU8b2rt2VdXPLv68Y8/UL3k72lcw8kDY80n+UJU3/SAurCCnUZdWVGOmebUxZcidKJ0m
+         9iX86uSFwBdzIbe1J2pKiLGdBr4mOcuycRan4J7B+Fr7ZaSLBgWY15ozjLdmsCTrIUmv
+         vjpg==;
+        dara=google.com
+ARC-Authentication-Results: i=1; mx.google.com;
+       spf=neutral (google.com: 64.98.42.252 is neither permitted nor denied by best guess record for domain of anthony@m8s.world) smtp.mailfrom=anthony@m8s.world
+Received: from relay.b.hostedemail.com (smtprelay0252.b.hostedemail.com. [64.98.42.252])
+        by mx.google.com with ESMTPS id d75a77b69052e-459aad0e6edsi83007741cf.373.2024.09.17.03.42.59
+        for <bainzy@bainzy.com>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 17 Sep 2024 03:43:00 -0700 (PDT)
+Received-SPF: neutral (google.com: 64.98.42.252 is neither permitted nor denied by best guess record for domain of anthony@m8s.world) client-ip=64.98.42.252;
+Received: from omf19.b.hostedemail.com (omf19 [10.200.6.82])
+	by unirelay04.b.hostedemail.com (Postfix) with ESMTP id 6F56D140671;
+	Tue, 17 Sep 2024 10:42:59 +0000 (UTC)
+Received: from [HIDDEN] (Authenticated sender: anthony@m8s.world) by omf19.b.hostedemail.com (Postfix) with ESMTPA id 0F9EC80003;
+	Tue, 17 Sep 2024 10:42:58 +0000 (UTC)
+MIME-Version: 1.0
+Date: Tue, 17 Sep 2024 11:42:57 +0100
+From: =?UTF-8?Q?=27An_idea_is_only_an_idea=2C_a_product_is_an_idea_given_?=
+ =?UTF-8?Q?life=27=2E_=E2=84=A2?= <anthony@m8s.world>
+To: Dumoulin Jean-Luc <Jean-Luc.Dumoulin@fr.ch>
+Subject: =?UTF-8?Q?Demande_urgente_d=27accus=C3=A9_de_r=C3=A9ception_du_c?=
+ =?UTF-8?Q?hangement_d=27adresse_et_transmission_des_documents_relatifs_?=
+ =?UTF-8?Q?=C3=A0_la_faillite?=
+Reply-To: anthony@m8s.world
+Mail-Reply-To: anthony@m8s.world
+In-Reply-To: <489f4b05a9a84400f58146d649ac04a6@m8s.world>
+References: <a3df3d77f32bdc9d65916402945decdc@m8s.world>
+ <ZR0P278MB03326071FF1122E1F2D301ADBF919@ZR0P278MB0332.CHEP278.PROD.OUTLOOK.COM>
+ <489f4b05a9a84400f58146d649ac04a6@m8s.world>
+Message-ID: <be01c7361029631b8bba7b15426bafae@m8s.world>
+X-Sender: anthony@m8s.world
+Content-Type: multipart/alternative;
+ boundary="=_9e3feedc8ae46d7cad75e33ad9576d17"
+X-Session-Marker: 616E74686F6E79406D38732E776F726C64
+X-Session-ID: U2FsdGVkX1/Svrq2nLqBWy6tQWzqumOCd3yT/MJvvxg=
+X-HE-Meta: U2FsdGVkX18Z2D0GzTjxSCysQh1nN6R8qQXp6UZwprYZ7Fls8pVsj5vjIAKDjQ2gvjOFZI9r30KIPdRFGZ78EnUQWzdIbVvEQeuosJhvMWmdy9/FeXGnDe78Ca0iLlv/YdzmKfh1bflXE6Hr57FNEH0R2eXoIwQxqsKHklrVUGJc/tsyVrc5Ur/XGMoLL6GSq8Ol5NDCLisu4gTAKyA5hR8sFlO2SGfKyHiF1H07aOHwDTZjmvVoY0uYOzAdg9Cvu65uc6AIWIuFIMGVxZPtawc0weOUTMHPR39mS/kj/Jtilp8AExtsQLYRQI4m4nysdvt8EfDZBFNeQ3nHVOahBtlAa7YLHdWHdMUV+nJ4U8KuJWhH6dWRiJmqtNIFpllnz6qYzAn6CzEbww9qmDXa/nk6lkysWEGAzLm7lMUtK7lu4gBa8hUkzNPAD+ZjWJytJg5ZPjz8XMaMWShaVcdQCRrT0QF9Wo/32uv6wSZr0iZC5Cr6nH+G2vAUXqhBpjndCSm1YXwa7/+xXY4Z+bR14n1eu6QWCBFZl6PULY9+PUU0Y/Ngw6rtpNgPldia3+j5EVYBgstKYpmDNHlKQ0ZS0YT4MvA/9E73jreRFMIglZy/DE3wdiJ2Za2QOmBRcc6DfDZU/vC3ERCjkOMb9EBLYQOn+OgBWwhu
+X-Rspam-User: 
+X-Spam-Status: No, score=-6.80
+X-HE-Tag-Orig: 1726569778-979912
+X-Rspamd-Server: rspam06
+X-Rspamd-Queue-Id: DCA0616000D
+X-Stat-Signature: io8ex6smu45ca3eqj8abhxsa6yhmpcy6
+X-HE-Tag: 1726569782-86242
+X-HE-Meta: U2FsdGVkX18+QGIP2afDwLJlUUqK6wfq+C4omk34i3ldMvM8pMjIdGKBahtHLL3XXKEU/lm9E8f4clMqrdJj3Sm27K0dq9U0HBB9EyZE9EcykhjlplOLw7pN4OAQdcPxoqiPWbk6pj6eWQs14tYNqGpQJABXyQsBQCc/EqGJq2reghbc3Il/xkpgwJuoCYx4XqTnSkC5ZlIVCCLxEcQ+pbPoE7/W/SR6Ja4C28cddnpsyC0rUW6nYB2K6e83F0sJLTT4u8KGQ8mBQUlBEE5BtcZrz6ALLnHmSgowcSnOXDxHLi/gZTgg4AbMJc0IIbs88y2HkDm23hbOpikADQWKcOa5AEEj7IOseioM7+r3PQEv4idoFONhZW4oVwC65SH+TogjWSr5WMhGimfZLRGvltz6it7JDecwZ06lUvywXcyGdxe1gRnvO+cZs04VkcP0blMARgFGxSY6o2Ud+Lo3gmZqxTHDxug04yS2x6AoqA2vy2+lXaRUIGTDjl8S27RDfs0A9ka2CwfEGxilKb7r9D0/8AGwnT7kkAg4jMmb9mpmgZOVyP9LpkVfeO76qo9xHMhN40U8Hi0rmAB2ezFIeUYd5+C5aACaLIEVVwGl+ugyGPsVieHQl/l9FnaYbWl3rMenwItLvQda1aWb+ab6v4ej2FRRAnOtOM2fyWBXyos6Kmlk0fG7u10Uw8u9nYYS0L9ORaCYcUpKqjhzpVub+8IeAre7L0AE8zI6V3X4++syGEljvUGgzIlivjmphDncEx0OchqwppeedPziDFappLMpUKnF5ZmndGasnyvvoQHgQcjm2Crym7H2NkFrjz/tLWwcp9QdkCeLONhDBu8oMXNZVXE5GqEDhhzPrbY72teQ8sfmiOG3FnpMvctobYfhtl8kuLeJBo22nd19qRfwlxHSNHbsdRkJ+IrjmQzlir3/8gSMvDVEyKTWzhsu6jbv7JyIB13A443ZNgLLjoplJbWJb85
+ 30k17uMT7MD4f5uYfgDwsKMWPB17gGknO39P6LUSlr035C1pfKHrLkehXY5mDqAhRge5OR8ZupLrbWlMfDvJsh130JCInKTdVoU6TubdxVw1n3RxWUbZ65qMel8YSCElfGRkRpP1ucHOctlvl0r0ielT8FkwE7WPfs9HPpXxRXkSFfMCxlNB0cfJSzqaK0P/ZehrKHrlqvvHpq/QmS/d25KnoT5e3vNSyB/XYb+9w5QSOMd6vDi5QvHqPHT7CKaOPi8ZWAEurCUgc62oETeMZmuOd+LTvGQDCTyfWKRQ/1S+eTYVTRRraGFa9kPWtI87ZpKBwm3Sl1yFwlxPo7KV3w9gqeeRl+Hkcz3waiH3SfGYqmQGJrsmD0FYDjgQGTBqNEjdJdhTN3NwwFIXoJ7Qhv8jPDb45kIcWER06VAauoJBmSQ/uJHn+zQoVafsZsOOQstl0NzQsXCiFTzcnnpctY3/ICUp7J3xU79hAEnnau6T54uNTTzMwnZNI1+xOG8OyLU736VjTRQWKTI+52gsjawywhRs1B0XeA3quFCJy1hJalJY68q5pgMGJ7EvAouvKKqRudiV3KcItodudtwt2GQ0zPMJc72uWvvU4zo5A7ibiP2I=
+
+--=_9e3feedc8ae46d7cad75e33ad9576d17
+Content-Transfer-Encoding: 8bit
+Content-Type: text/plain; charset=UTF-8;
+ format=flowed
+
+Cher M Dumoulin,
+
+Je vous écris afin de vous demander la confirmation que le changement 
+d'adresse de Bain International Trading & Development SA a bien été 
+effectué, conformément à la récente demande. La nouvelle adresse de 
+domiciliation au Royaume-Uni devrait désormais être enregistrée dans vos 
+dossiers officiels.
+
+De plus, je tiens à exprimer ma déception de ne pas avoir été informé 
+des procédures en cours de la faillite, alors que l'OFAIL était 
+conscient de ma situation, notamment de ma déportation de Suisse et de 
+la vente forcée de la propriété de l'entreprise. Compte tenu de ces 
+circonstances et des conséquences potentiellement graves, j'aurais 
+attendu une communication en temps utile concernant les développements 
+de cette affaire.
+
+Étant donné que nous croyons que cette dernière faillite pourrait rendre 
+M. Anthony Bain personnellement responsable, nous vous prions de bien 
+vouloir traiter ce dossier avec la plus grande urgence. Je vous demande 
+également de bien vouloir transmettre tous les documents et décisions 
+pertinents concernant la faillite par voie électronique à l'adresse 
+suivante : anthony@m8s.world.
+
+Je vous remercie de l'attention immédiate que vous porterez à cette 
+demande et j'attends avec impatience votre confirmation ainsi que la 
+transmission des documents requis.
+
+Dans l'attente de votre réponse, veuillez recevoir, Madame, Monsieur, 
+l'expression de mes salutations distinguées.
+
+Anthony Bain
+---
+CEO Bain International Trading & Development SA
+bainzy@bainzy.com
+0044 7907 948 656.
+
+The information in this email is confidential and solely for the use of 
+the intended recipient(s).
+
+If you receive this email in error, please notify the sender and delete 
+the email from your system immediately. In such circumstances, you must 
+not make any use of the email or its contents.
+
+Views expressed by an individual in this email do not necessarily 
+reflect the views of Anthony Bain.
+
+Computer viruses may be transmitted by email. M8's World Ltd accepts no 
+liability for any damage caused by any virus transmitted by this email.
+
+E-mail transmission cannot be guaranteed to be secure or error-free.
+
+It is possible that information may be intercepted, corrupted, lost, 
+destroyed, arrive late or incomplete, or contain viruses.
+
+The sender does not accept liability for any errors or omissions in the 
+contents of this message, which arise as a result of e-mail 
+transmission.
+
+Anthony wishes you a very nice day!
+
+On 2024-09-14 13:18, 'An idea is only an idea wrote:
+
+> Cher Monsieur Dumoilin,
+> 
+> J'espère que vous allez bien. Je vous écris pour demander formellement 
+> la modification de l'adresse enregistrée de Bain International Trading 
+> & Development SA, afin qu'elle soit mise à jour comme suit :
+> 
+> Anthony Bain
+> 12 Brooke's Taylor Court
+> Albion Place
+> Oxford
+> OX1 1UB
+> 
+> L'adresse actuellement enregistrée est désormais une résidence privée, 
+> et aucun courrier envoyé à cette adresse n'a jamais été reçu par les 
+> administrateurs depuis que l'OFAIL a fermé les bureaux associés à la 
+> société. Par conséquent, il est entendu que des documents juridiques 
+> importants, potentiellement liés à la liquidation, sont envoyés à une 
+> adresse non autorisée, ce qui présente un risque significatif de 
+> non-conformité aux obligations légales.
+> 
+> Cette situation soulève des inquiétudes en vertu de l'article 86 de la 
+> Loi sur les Sociétés de 2006, qui exige que le siège social soit 
+> toujours en mesure de recevoir des correspondances et des notifications 
+> légales. De plus, l'article 1140 de cette même loi impose que tout 
+> document juridique, tel que des procédures judiciaires ou des avis, 
+> soit effectivement notifié à l'adresse enregistrée de la société. Étant 
+> donné que l'adresse actuelle n'est plus fonctionnelle, il existe un 
+> risque que des documents juridiques cruciaux ne soient pas correctement 
+> reçus ou traités.
+> 
+> Étant donné que je ne peux actuellement pas effectuer ce changement en 
+> raison de la procédure de liquidation en cours, je vous serais 
+> reconnaissant de bien vouloir accorder une attention rapide à cette 
+> demande. Il est essentiel que l'adresse correcte et autorisée soit mise 
+> à jour afin d'éviter toute violation des obligations légales et de 
+> protéger les intérêts de la société durant cette période de 
+> liquidation.
+> 
+> Dans le cas où vous ne seriez plus en charge des affaires de Bain 
+> International Trading & Development SA, je vous prie de bien vouloir 
+> transmettre cette lettre à l'agent ou à la personne compétente 
+> actuellement en charge du dossier.
+> 
+> Je vous remercie par avance de votre compréhension et de votre 
+> coopération.
+> 
+> Cordialement,
+> Anthony Bain
+> Directeur, Bain International Trading & Development SA
+> 
+> bainzy@bainzy.com
+> 0044 7907 948 656.
+> 
+> The information in this email is confidential and solely for the use of 
+> the intended recipient(s).
+> 
+> If you receive this email in error, please notify the sender and delete 
+> the email from your system immediately. In such circumstances, you must 
+> not make any use of the email or its contents.
+> 
+> Views expressed by an individual in this email do not necessarily 
+> reflect the views of Anthony Bain.
+> 
+> Computer viruses may be transmitted by email. M8's World Ltd accepts no 
+> liability for any damage caused by any virus transmitted by this email.
+> 
+> E-mail transmission cannot be guaranteed to be secure or error-free.
+> 
+> It is possible that information may be intercepted, corrupted, lost, 
+> destroyed, arrive late or incomplete, or contain viruses.
+> 
+> The sender does not accept liability for any errors or omissions in the 
+> contents of this message, which arise as a result of e-mail 
+> transmission.
+> 
+> Anthony wishes you a very nice day!
+> 
+> On 2023-04-06 17:19, Dumoulin Jean-Luc wrote:
+> 
+>> Monsieur,
+>> 
+>> Un recours est pendant devant le Tribunal Fédéral suite à votre 
+>> recours et sommes ainsi dans l'attente de la décision de dite 
+>> Autorité.
+>> 
+>> Toutefois, l'entier du dossier ne peut pas vous être envoyé mais nous 
+>> vous avisons que le dossier de faillite est à votre disposition pour 
+>> consultation auprès de notre Office. Néanmoins, un rendez-vous doit 
+>> être fixé au préalable.
+>> 
+>> Avec nos salutations distinguées.
+>> 
+>> Jean-Luc Dumoulin, collaborateur administratif
+>> 
+>> jean-luc.dumoulin@fr.ch, T +41 26 305 39 93
+>> 
+>> Office cantonal des faillites OFAIL
+>> 
+>> Kantonales Konkursamt KKA
+>> 
+>> Av. de Beauregard 13, Case postale 413, 1701 Fribourg
+>> 
+>> T +41 26 305 39 94, F +41 26 305 39 95, www.fr.ch/opf
+>> 
+>> ―
+>> 
+>> Direction de la sécurité, de la justice et du sport DSJS
+>> 
+>> Sicherheits-, Justiz- und Sportdirektion SJSD
+>> 
+>> ―
+>> 
+>> ETAT DE FRIBOURG
+>> 
+>> STAAT FREIBURG
+>> 
+>> De : anthony@m8s.world <anthony@m8s.world>
+>> Envoyé : vendredi 31 mars 2023 14:57
+>> À : Dumoulin Jean-Luc <Jean-Luc.Dumoulin@fr.ch>
+>> Objet : Bain International Trading & Development SA
+>> 
+>> Dear M. Dumoulin,
+>> 
+>> Please respond to the following request
+>> 
+>> Loi sur la transparence de l'administration 2004
+>> 
+>> I, Anthony William Bain 14.03.1967 formally request from:
+>> 
+>> Office cantonal des faillites
+>> 
+>> All and every document, account movements/invoices paid/unpaid, and 
+>> every email, sent to and from your office concerning Anthony William 
+>> Bain 14/03/1967, include all emails sent and received from all parties 
+>> from all your employees including yourself, do not omit any 
+>> document/email/other communication that concerns Anthony William Bain 
+>> 14/03/1967 personally in any way.
+>> 
+>> Please also sent details of the account payments sent and received to 
+>> and from your office and the time and dates where your office assisted 
+>> me, please include any breaks in between assistance from your office.
+>> 
+>> I understand that failure to comply with a 'Loi sur la transparence de 
+>> l'administration 2004'  request can result in legal recourse, you are 
+>> legally required to respond within 20 days.
+>> 
+>> If any information is too sensitive to send to comply with my request, 
+>> then please provide adequate reasoning for your denial.
+>> 
+>> I request all the information on my file to be sent electronically to:
+>> 
+>> anthony@m8s.world
+>> 
+>> or via post to:
+>> 
+>> Anthony Bain
+>> 
+>> C/O M8's World Ltd
+>> 
+>> 12 Brooke's Taylor Court
+>> 
+>> Oxford
+>> 
+>> OX11UB
+>> 
+>> UK.
+>> 
+>> I request original documents only; I will not accept explanations in 
+>> lieu of documents.
+>> 
+>> Please take this request seriously, a legal complaint against your 
+>> office has been presented to a Swiss Federal Court, any attempt to 
+>> bypass this request will be viewed as obstruction and an official 
+>> complaint will be filed with the same judge.
+>> 
+>> Regards
+>> 
+>> Anthony Bain
+--=_9e3feedc8ae46d7cad75e33ad9576d17
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/html; charset=UTF-8
+
+<html><head><meta http-equiv=3D"Content-Type" content=3D"text/html; charset=
+=3DUTF-8" /></head><body style=3D'font-size: 10pt; font-family: Verdana,Gen=
+eva,sans-serif'>
+<p>Cher M Dumoulin,&nbsp;<br /><br /></p>
+<p>Je vous &eacute;cris afin de vous demander la confirmation que le change=
+ment d'adresse de <strong>Bain International Trading &amp; Development SA</=
+strong> a bien &eacute;t&eacute; effectu&eacute;, conform&eacute;ment &agra=
+ve; la r&eacute;cente demande. La nouvelle adresse de domiciliation au Roya=
+ume-Uni devrait d&eacute;sormais &ecirc;tre enregistr&eacute;e dans vos dos=
+siers officiels.</p>
+<p>De plus, je tiens &agrave; exprimer ma d&eacute;ception de ne pas avoir =
+&eacute;t&eacute; inform&eacute; des proc&eacute;dures en cours de la faill=
+ite, alors que l'OFAIL &eacute;tait conscient de ma situation, notamment de=
+ ma d&eacute;portation de Suisse et de la vente forc&eacute;e de la propri&=
+eacute;t&eacute; de l'entreprise. Compte tenu de ces circonstances et des c=
+ons&eacute;quences potentiellement graves, j'aurais attendu une communicati=
+on en temps utile concernant les d&eacute;veloppements de cette affaire.</p>
+<p>&Eacute;tant donn&eacute; que nous croyons que cette derni&egrave;re fai=
+llite pourrait rendre <strong>M. Anthony Bain</strong> personnellement resp=
+onsable, nous vous prions de bien vouloir traiter ce dossier avec la plus g=
+rande urgence. Je vous demande &eacute;galement de bien vouloir transmettre=
+ tous les documents et d&eacute;cisions pertinents concernant la faillite p=
+ar voie &eacute;lectronique &agrave; l'adresse suivante : <strong><a rel=3D=
+"noopener">anthony@m8s.world</a></strong>.</p>
+<p>Je vous remercie de l'attention imm&eacute;diate que vous porterez &agra=
+ve; cette demande et j'attends avec impatience votre confirmation ainsi que=
+ la transmission des documents requis.</p>
+<p>Dans l'attente de votre r&eacute;ponse, veuillez recevoir, Madame, Monsi=
+eur, l'expression de mes salutations distingu&eacute;es.</p>
+<div id=3D"signature">
+<div class=3D"pre" style=3D"margin: 0; padding: 0; font-family: monospace">=
+Anthony Bain<br />---<br />CEO Bain International Trading &amp; Development=
+ SA<br /><a href=3D"mailto:bainzy@bainzy.com">bainzy@bainzy.com</a><br />00=
+44 7907 948 656.<br /><br /><br />
+<p>The information in this email is confidential and solely for the use of =
+the intended recipient(s).&nbsp;</p>
+<p>If you receive this email in error, please notify the sender and delete =
+the email from your system immediately. In such circumstances, you must not=
+ make any use of the email or its contents.</p>
+<p>Views expressed by an individual in this email do not necessarily reflec=
+t the views of Anthony Bain.</p>
+<p>Computer viruses may be transmitted by email. M8's World Ltd accepts no =
+liability for any damage caused by any virus transmitted by this email.&nbs=
+p;</p>
+<p>E-mail transmission cannot be guaranteed to be secure or error-free.&nbs=
+p;</p>
+<p>It is possible that information may be intercepted, corrupted, lost, des=
+troyed, arrive late or incomplete, or contain viruses.&nbsp;</p>
+<p>The sender does not accept liability for any errors or omissions in the =
+contents of this message, which arise as a result of e-mail transmission.</=
+p>
+<p><br />Anthony wishes you a very nice day!</p>
+</div>
+</div>
+<p><br /></p>
+<p id=3D"reply-intro">On 2024-09-14 13:18, 'An idea is only an idea wrote:<=
+/p>
+<blockquote type=3D"cite" style=3D"padding: 0 0.4em; border-left: #1010ff 2=
+px solid; margin: 0">
+<div id=3D"replybody1" style=3D"font-size: 10pt; font-family: Verdana,Genev=
+a,sans-serif;">
+<p>Cher Monsieur Dumoilin,</p>
+<p>J'esp&egrave;re que vous allez bien. Je vous &eacute;cris pour demander =
+formellement la modification de l'adresse enregistr&eacute;e de Bain Intern=
+ational Trading &amp; Development SA, afin qu'elle soit mise &agrave; jour =
+comme suit :</p>
+<p><strong>Anthony Bain</strong><br />12 Brooke's Taylor Court<br />Albion =
+Place<br />Oxford<br />OX1 1UB</p>
+<p>L'adresse actuellement enregistr&eacute;e est d&eacute;sormais une r&eac=
+ute;sidence priv&eacute;e, et aucun courrier envoy&eacute; &agrave; cette a=
+dresse n&rsquo;a jamais &eacute;t&eacute; re&ccedil;u par les administrateu=
+rs depuis que l'OFAIL a ferm&eacute; les bureaux associ&eacute;s &agrave; l=
+a soci&eacute;t&eacute;. Par cons&eacute;quent, il est entendu que des docu=
+ments juridiques importants, potentiellement li&eacute;s &agrave; la liquid=
+ation, sont envoy&eacute;s &agrave; une adresse non autoris&eacute;e, ce qu=
+i pr&eacute;sente un risque significatif de non-conformit&eacute; aux oblig=
+ations l&eacute;gales.</p>
+<p>Cette situation soul&egrave;ve des inqui&eacute;tudes en vertu de <stron=
+g>l'article 86</strong> de la <strong>Loi sur les Soci&eacute;t&eacute;s de=
+ 2006</strong>, qui exige que le si&egrave;ge social soit toujours en mesur=
+e de recevoir des correspondances et des notifications l&eacute;gales. De p=
+lus, <strong>l'article 1140</strong> de cette m&ecirc;me loi impose que tou=
+t document juridique, tel que des proc&eacute;dures judiciaires ou des avis=
+, soit effectivement notifi&eacute; &agrave; l'adresse enregistr&eacute;e d=
+e la soci&eacute;t&eacute;. &Eacute;tant donn&eacute; que l'adresse actuell=
+e n&rsquo;est plus fonctionnelle, il existe un risque que des documents jur=
+idiques cruciaux ne soient pas correctement re&ccedil;us ou trait&eacute;s.=
+</p>
+<p>&Eacute;tant donn&eacute; que je ne peux actuellement pas effectuer ce c=
+hangement en raison de la proc&eacute;dure de liquidation en cours, je vous=
+ serais reconnaissant de bien vouloir accorder une attention rapide &agrave=
+; cette demande. Il est essentiel que l'adresse correcte et autoris&eacute;=
+e soit mise &agrave; jour afin d'&eacute;viter toute violation des obligati=
+ons l&eacute;gales et de prot&eacute;ger les int&eacute;r&ecirc;ts de la so=
+ci&eacute;t&eacute; durant cette p&eacute;riode de liquidation.</p>
+<p>Dans le cas o&ugrave; vous ne seriez plus en charge des affaires de Bain=
+ International Trading &amp; Development SA, je vous prie de bien vouloir t=
+ransmettre cette lettre &agrave; l'agent ou &agrave; la personne comp&eacut=
+e;tente actuellement en charge du dossier.</p>
+<p>Je vous remercie par avance de votre compr&eacute;hension et de votre co=
+op&eacute;ration.</p>
+<p>Cordialement,<br />Anthony Bain<br />Directeur, Bain International Tradi=
+ng &amp; Development SA</p>
+<div id=3D"v1signature">
+<div class=3D"v1pre" style=3D"margin: 0; padding: 0; font-family: monospace=
+;"><a href=3D"mailto:bainzy@bainzy.com" rel=3D"noreferrer">bainzy@bainzy.co=
+m</a><br />0044 7907 948 656.<br /><br /><br />
+<p>The information in this email is confidential and solely for the use of =
+the intended recipient(s).&nbsp;</p>
+<p>If you receive this email in error, please notify the sender and delete =
+the email from your system immediately. In such circumstances, you must not=
+ make any use of the email or its contents.</p>
+<p>Views expressed by an individual in this email do not necessarily reflec=
+t the views of Anthony Bain.</p>
+<p>Computer viruses may be transmitted by email. M8's World Ltd accepts no =
+liability for any damage caused by any virus transmitted by this email.&nbs=
+p;</p>
+<p>E-mail transmission cannot be guaranteed to be secure or error-free.&nbs=
+p;</p>
+<p>It is possible that information may be intercepted, corrupted, lost, des=
+troyed, arrive late or incomplete, or contain viruses.&nbsp;</p>
+<p>The sender does not accept liability for any errors or omissions in the =
+contents of this message, which arise as a result of e-mail transmission.</=
+p>
+<p><br />Anthony wishes you a very nice day!</p>
+</div>
+</div>
+<p><br /></p>
+<p id=3D"v1reply-intro">On 2023-04-06 17:19, Dumoulin Jean-Luc wrote:</p>
+<blockquote style=3D"padding: 0 0.4em; border-left: #1010ff 2px solid; marg=
+in: 0;">
+<style type=3D"text/css">@font-face
+	{ font-family: "Cambria Math"; }
+@font-face
+	{ font-family: Calibri; }
+@font-face
+	{ font-family: Verdana; }
+
+#replybody1 #v1replybody1 p.v1v1MsoNormal, #replybody1 #v1replybody1 li.v1v=
+1MsoNormal, #replybody1 #v1replybody1 div.v1v1MsoNormal
+	{ margin: 0cm; font-size: 11.0pt; font-family: "Calibri",sans-serif; }
+#replybody1 #v1replybody1 a:link, #replybody1 #v1replybody1 span.v1v1MsoHyp=
+erlink
+	{ mso-style-priority: 99; color: blue; text-decoration: underline; }
+#replybody1 #v1replybody1 span.v1v1EmailStyle20
+	{ mso-style-type: personal-reply; font-family: "Calibri",sans-serif; color=
+: windowtext; }
+#replybody1 #v1replybody1 .v1v1MsoChpDefault
+	{ mso-style-type: export-only; font-size: 10.0pt; }
+@page WordSection1
+	{ size: 612.0pt 792.0pt; margin: 70.85pt 70.85pt 70.85pt 70.85pt; }
+#replybody1 #v1replybody1 div.v1v1WordSection1
+	{}</style>
+<div id=3D"v1replybody1" lang=3D"FR-CH" style=3D"word-wrap: break-word;">
+<div class=3D"v1v1WordSection1">
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">Mon=
+sieur,</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">&nb=
+sp;</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">Un =
+recours est pendant devant le Tribunal F&eacute;d&eacute;ral suite &agrave;=
+ votre recours et sommes ainsi dans l'attente de la d&eacute;cision de dite=
+ Autorit&eacute;.</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">&nb=
+sp;</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">Tou=
+tefois, l'entier du dossier ne peut pas vous &ecirc;tre envoy&eacute; mais =
+nous vous avisons que le dossier de faillite est &agrave; votre disposition=
+ pour consultation aupr&egrave;s de notre Office. N&eacute;anmoins, un rend=
+ez-vous doit &ecirc;tre fix&eacute; au pr&eacute;alable.</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">&nb=
+sp;</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">Ave=
+c nos salutations distingu&eacute;es.</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">&nb=
+sp;</span></p>
+<div>
+<p class=3D"v1v1MsoNormal"><strong><span style=3D"font-size: 10.0pt; font-f=
+amily: 'Arial',sans-serif;">Jean-Luc Dumoulin, </span></strong><span style=
+=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif;">collaborateur admi=
+nistratif</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;"><a href=3D"mailto:jean-lucdumoulin@fr.ch" rel=3D"norefe=
+rrer"><span style=3D"color: windowtext;">jean-luc.dumoulin@fr.ch</span></a>=
+, T +41 26 305 39 93</span></p>
+<p class=3D"v1v1MsoNormal"><strong><span style=3D"font-size: 10.0pt; font-f=
+amily: 'Arial',sans-serif;">&nbsp;</span></strong></p>
+<p class=3D"v1v1MsoNormal"><strong><span style=3D"font-size: 10.0pt; font-f=
+amily: 'Arial',sans-serif;">Office cantonal des faillites </span></strong><=
+span style=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif;">OFAIL</s=
+pan></p>
+<p class=3D"v1v1MsoNormal"><strong><span style=3D"font-size: 10.0pt; font-f=
+amily: 'Arial',sans-serif;">Kantonales Konkursamt </span></strong><span sty=
+le=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif;">KKA</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;">Av. de Beauregard 13, Case postale 413, 1701 Fribourg <=
+/span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;">T +41 26 305 39 94, F +41 26 305 39 95, <a> <span style=
+=3D"color: windowtext; text-decoration: none;">www.fr.ch/opf</span></a></sp=
+an></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;">=E2=80=95</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;">Direction de la s&eacute;curit&eacute;, de la justice e=
+t du sport <strong>DSJS</strong></span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;">Sicherheits-, Justiz- und Sportdirektion<strong> SJSD</=
+strong></span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;">=E2=80=95</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;">ETAT DE FRIBOURG</span></p>
+<p class=3D"v1v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif;">STAAT FREIBURG</span></p>
+</div>
+<p class=3D"v1v1MsoNormal"><span style=3D"mso-fareast-language: EN-US;">&nb=
+sp;</span></p>
+<div>
+<div style=3D"border: none; border-top: solid #E1E1E1 1.0pt; padding: 3.0pt=
+ 0cm 0cm 0cm;">
+<p class=3D"v1v1MsoNormal"><strong><span>De&nbsp;:</span></strong><span> an=
+thony@m8s.world &lt;anthony@m8s.world&gt; <br /><strong>Envoy&eacute;&nbsp;=
+:</strong> vendredi 31 mars 2023 14:57<br /><strong>&Agrave;&nbsp;:</strong=
+> Dumoulin Jean-Luc &lt;Jean-Luc.Dumoulin@fr.ch&gt;<br /><strong>Objet&nbsp=
+;:</strong> Bain International Trading &amp; Development SA</span></p>
+</div>
+</div>
+<p class=3D"v1v1MsoNormal">&nbsp;</p>
+<p><strong><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-se=
+rif;">Dear M. Dumoulin,</span></strong><strong><span style=3D"font-size: 10=
+=2E0pt; font-family: 'Verdana',sans-serif;"><br /><br /></span></strong><sp=
+an style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">Please r=
+espond to the following request<strong><br /><br /><strong><span style=3D"f=
+ont-family: 'Verdana',sans-serif;">Loi sur la transparence de l'administrat=
+ion 2004</span></strong></strong></span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">I,=
+ Anthony William Bain 14.03.1967 formally request from:&nbsp;<br /><br /></=
+span><strong><span style=3D"font-size: 14.0pt; font-family: 'Verdana',sans-=
+serif;">Office cantonal des faillites</span></strong><span style=3D"font-si=
+ze: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">Al=
+l and every document, account movements/invoices paid/unpaid, and every ema=
+il, sent to and from your office concerning Anthony William Bain 14/03/1967=
+, include all emails sent and received from all parties from all your emplo=
+yees including yourself, do not omit any document/email/other communication=
+ that concerns Anthony William Bain 14/03/1967 personally in any way.</span=
+></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">Pl=
+ease also sent details of the account payments sent and received to and fro=
+m your office and the time and dates where your office assisted me, please =
+include any breaks in between assistance from your office.</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">I =
+understand that failure to comply with a 'Loi sur la transparence de l'admi=
+nistration 2004' &nbsp;request can result in legal recourse, you are legall=
+y required to respond within 20 days.</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">If=
+ any information is too sensitive to send to comply with my request, then p=
+lease provide adequate reasoning for your denial.</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">I =
+request all the information on my file to be sent electronically to:</span>=
+</p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">&n=
+bsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"><a=
+ href=3D"mailto:anthony@m8s.world" rel=3D"noreferrer">anthony@m8s.world</a>=
+</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">&n=
+bsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">or=
+ via post to:</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">&n=
+bsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">An=
+thony Bain</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">C/=
+O M8's World Ltd</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">12=
+ Brooke's Taylor Court</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">Ox=
+ford</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">OX=
+11UB</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">UK=
+=2E</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">&n=
+bsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">I =
+request original documents only; I will not accept explanations in lieu of =
+documents.</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">&n=
+bsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">Pl=
+ease take this request seriously, a legal complaint against your office has=
+ been presented to a Swiss Federal Court, any attempt to bypass this reques=
+t will be viewed as obstruction and an official complaint will be filed wit=
+h the same judge.</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">&n=
+bsp;</span></p>
+<p style=3D"margin-bottom: 12.0pt;"><span style=3D"font-size: 10.0pt; font-=
+family: 'Verdana',sans-serif;">Regards<br /><br /></span></p>
+<p><strong><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-se=
+rif;">Anthony Bain</span></strong><span style=3D"font-size: 10.0pt; font-fa=
+mily: 'Verdana',sans-serif;"></span></p>
+</div>
+</div>
+</blockquote>
+</div>
+</blockquote>
+</body></html>
+
+--=_9e3feedc8ae46d7cad75e33ad9576d17--

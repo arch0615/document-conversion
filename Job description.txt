@@ -1,0 +1,244 @@
+Job Title
+
+Document Processing (PDF, Metadata Extraction, Chronological Organisation)
+
+Job Description
+
+I need a freelancer to process a large number of documents for legal preparation.
+
+This is a strict data handling task — no interpretation or summarising.
+
+Scope of Work
+1. Convert files to PDF
+Emails, images, scans, etc.
+Ensure all pages are clear and correctly oriented
+2. Remove duplicates
+Identify duplicate documents
+Keep best quality version only
+3. Extract metadata (for each document)
+
+Place at the top of the first page of each document
+
+Date (DDMMYYYY if possible)
+Sender
+Recipient
+Subject (if available)
+
+If missing → write “not available”
+
+4. Organise documents
+Sort ALL documents in strict chronological order (by date)
+Oldest → newest
+5. Assign document numbers (P-numbers)
+Label each document
+P0001, P0002, P0003…
+Numbering must follow date order
+6. Page tracking (VERY IMPORTANT)
+
+Each document (P-number) may contain multiple pages.
+
+You MUST
+
+Track the exact page range of each P-number in the final PDF
+Example
+P0001 = pages 1–3
+P0002 = pages 4–4
+P0003 = pages 5–9
+7. Create a P-number index (REQUIRED)
+
+Provide a separate file (Excel or PDF) containing
+
+P-number
+Date
+Page range in master PDF
+
+Example format
+
+P0001  12032015  pages 1–3
+P0002  14032015  page 4
+P0003  20032015  pages 5–9
+
+8. Create outputs
+A. Master PDF
+All documents combined
+In strict date order
+Each document clearly labelled with P-number
+B. Text extraction file
+Full extracted text from every page
+Must include
+P-number
+Page reference
+STRICT RULES (IMPORTANT)
+No summarising
+No interpretation
+No guessing
+No rewriting
+Only extract visible data
+If unreadable → write “not readable”
+Goal
+
+A fully structured legal bundle where
+
+Documents are in date order
+Each has a P-number
+Each P-number has a known page range
+Every page can be referenced precisely
+Requirements
+Experience with PDF handling and OCR
+Strong attention to detail
+Ability to follow strict rules
+To Apply
+
+Please confirm
+
+You understand no interpretation  no guessing
+You can track page ranges accurately
+Budget
+
+Open
+
+Important Note
+
+Accuracy is critical.
+This is a technical structuring task, not a creative task.
+
+--------
+Hi
+hello
+thanks for your reply
+User Avatar
+You are interested in doing the job?
+as you can see from my work history, I completed the document conversion project with UK client
+User Avatar
+I saw that, you have read the spec? One big pdf with the docs in with some meta data, and another with the ocn content of all docs. varied file extentions, there are about 2000 files. How much and how long?
+Screenshot 2026-03-27 at 17.10.19.png
+Screenshot 2026-03-27 at 17.10.19.png
+I carefully read the full spec
+I understand this is a strict data processing task with no interpretation or guessing. I will only extract visible data and follow all rules exactly, including accurate page range tracking for each P-number
+User Avatar
+there are lots of duplicates too, they need to be taken out
+if you want, I can process a small sample first to confirm format and accuracy
+User Avatar
+how many?
+do you need web project?
+User Avatar
+no i need files organised and presented wit metadata put on them in a pdf file, but, I may have a web project later on this year, I have an app that needs updating, but for now, I just needs these docs sorted out
+understood, thanks for clarifying
+User Avatar
+I need a price and time
+I understand this is mainly a doc processing task, but my background as a programmer helps you handle large volumes of files efficiently and with high accuracy
+I can use tools and automation where appropriate to ensure consistent metadata extraction, correct ordering, and precise page tracking
+User Avatar
+And what will you charge me for 2000 docs to sort out?
+I want to explain that, as a programmer, the most efficient and accurate way to handle a large volume of files (like your 2000 documents) is to process them programmatically, using a script or a small web-based tool
+User Avatar
+But I cant do that, how much will you charge me to do that 🙂
+for processing your ~2000 documents using a programmatic approach (PDF conversion, metadata extraction, duplicate removal, P-numbering, page tracking, master PDF, index, and full text file), I estimate £700 - £1000, depending on the quality of the files and OCR difficulty
+this method is much faster and more accurate than doing it manually, and it ensures everything is structured perfectly
+User Avatar
+i understand but you are above my budget, my max is £500, and Ive had to borrow that
+could you send me some of the docs first?
+User Avatar
+some emls may have attachments, they must be included in its P number
+137.eml
+157.eml
+132.pdf
+162.eml
+182.eml
+217.eml
+167.eml
+222.eml
+192.eml
+197.eml
+237.eml
+152.eml
+147.doc
+267.pdf
+257.pdf
+187.eml
+272.pdf
+212.eml
+242.eml
+227.eml
+232.eml
+277.eml
+252.eml
+207.eml
+172.eml
+202.eml
+142.doc
+262.pdf
+247.eml
+177.eml
+thank you for the sample files. I have checked them carefully.
+here is what I found:
+137.eml : email dated 06/11/2020. from: Jean-Luc Dumoulin (Office cantonal des faillites, Fribourg). to: Anthony Bain. Subject: RE: Faillite Bain International Trading and Development SA. No attachments.
+157.eml : email dated 08/03/2023. from: Anthony Bain (M8's World Ltd). to: Jean-Luc Dumoulin. Subject: Bain International Trading & Development SA. No attachments.
+132.pdf : 1-page Swiss bank payment slip (CHF). Office cantonal des faillites, Fribourg. No date visible on the document. No sender or recipient names - only account details.
+...
+
+I can process all files in this format: convert to PDF, add metadata at the top of each document, sort by date, assign P-numbers, track page ranges, create the master PDF and the index file
+I can build a small web tool just for your project. you would open it in your browser, upload your files, and it would process everything automatically.
+It would do all the steps from the spec:
+- convert emails and files to PDF
+- remove duplicates
+- extract metadata and place it at the top of each document
+- sort by date, assign P-numbers
+- track page ranges
+- create the master PDF and the index file
+User Avatar
+and attachments in emails extract them and add them to the P doc they came from?
+yes, absolutely
+when an email has an attachment, I will keep it together with that email under the same P-number
+User Avatar
+and my budget?
+500, okay?
+User Avatar
+yes
+good
+User Avatar
+OK, is Monday a good day to start? I need to get all of the files into one folder, plus I need a beer now.
+okay
+I can start working at any time
+User Avatar
+Cool, you will be ok signing an NDA there is some very personal information in them
+yes, I can
+User Avatar
+how long will it take you? the quicker the better for me,
+arount 7 days
+around
+User Avatar
+ok, thats ok, im on a deadline, its a court case, if i win it Ill give you a nice bonus
+thanks
+User Avatar
+Nasty business over there with Russia, are you safe?
+yeah, there is no major problem
+can't we start work quickly?
+User Avatar
+That's good to hear.
+quickly, how quickly?
+from now or tomorrow
+User Avatar
+i have to gather and download a load of files, I can give you some to start, but on the understanding that there is more to come
+I'll develop web site using some files first
+User Avatar
+use what you have to play with, i will try and have them all my tomorrow afternoon, im tired now
+I plan to add them when you send me the files
+okay
+User Avatar
+ok for the NDA please send me a bit of ID
+if you award me, I'll send
+User Avatar
+ok, you will sign it yes?
+yep
+User Avatar
+ok, i will give it to you now, Im glad I can help yu a bit over there.
+thank you
+I really appreciate your kindness
+get some rest
+User Avatar
+you have a milestone is that payment on completion?
+yep
+User Avatar
+you need to up your bid to 500 so I can award it
+I've already updated

@@ -1,0 +1,291 @@
+Return-Path: no-reply@fr.ch
+Delivered-To: anthony@m8s.world
+X-FDA: 81253445490.30.17ADC73
+Received: from CHE01-GV0-obe.outbound.protection.outlook.com (mail-gv0che01on2041.outbound.protection.outlook.com [40.107.23.41])
+	by imf12.b.hostedemail.com (Postfix) with ESMTP id 0E409A0007
+	for <anthony@m8s.world>; Tue, 19 Sep 2023 13:36:01 +0000 (UTC)
+Authentication-Results: imf12.b.hostedemail.com;
+	dkim=pass header.d=etatfr.onmicrosoft.com header.s=selector2-etatfr-onmicrosoft-com header.b=l9TF6nC6;
+	spf=pass (imf12.b.hostedemail.com: domain of no-reply@fr.ch designates 40.107.23.41 as permitted sender) smtp.mailfrom=no-reply@fr.ch;
+	arc=pass ("microsoft.com:s=arcselector9901:i=1");
+	dmarc=none
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=hostedemail.com;
+	s=arc-20220608; t=1695130563;
+	h=from:from:sender:sender:reply-to:reply-to:subject:subject:date:date:
+	 message-id:message-id:to:to:cc:mime-version:mime-version:
+	 content-type:content-type:content-transfer-encoding:in-reply-to:
+	 references:dkim-signature; bh=ZeX3jSAkFuwxK084CxoMiUYFsHvvSwfgxpxStTwW0hA=;
+	b=ut5uM92KlsK+2a1WNijOR1XpOtrOV0RmqLrwZSGbtRTdG6M2QY6RIiSq1zgsAGkR+seYxd
+	wXCZriaJPwAIBnt93TOWtoRyBmJO84LPvf07F93ulWp23d6AUHAtTTe4HgP7EzLXDqJJvS
+	ghGiQMa7T9+DVTZGuOlt2vssM6tWY3A=
+ARC-Authentication-Results: i=2;
+	imf12.b.hostedemail.com;
+	dkim=pass header.d=etatfr.onmicrosoft.com header.s=selector2-etatfr-onmicrosoft-com header.b=l9TF6nC6;
+	spf=pass (imf12.b.hostedemail.com: domain of no-reply@fr.ch designates 40.107.23.41 as permitted sender) smtp.mailfrom=no-reply@fr.ch;
+	arc=pass ("microsoft.com:s=arcselector9901:i=1");
+	dmarc=none
+ARC-Seal: i=2; s=arc-20220608; d=hostedemail.com; t=1695130563; a=rsa-sha256;
+	cv=pass;
+	b=X7enIonWjtylIPMdWAYbSb+EsA2xMMzIGVsrNCgsuasVAV//yCw9B0c3nsFmMdjVLDDxWk
+	qjh6f0suNUc//ecBote2b6b+YEC7rEU7OZR6bKoJ2k2yZbwx9o1oZX7U+HynZKEspmUnjI
+	z6WMuTSRRmp+bszPB/dY/bvzn7gSrz8=
+ARC-Seal: i=1; a=rsa-sha256; s=arcselector9901; d=microsoft.com; cv=none;
+ b=LllK9bWKHlP9Sk7KOGpCaUAs7+rDclyrtmnIvEXYTxWWQri6KeqYjXEBfyUj0ITlGxwvsD7wMlqBQibUggPHrJ0W7VxoxQzcjm0I2EJf+3POQFwRCIBVhx/8Pc1Iuk8ctEKGa8V3SaoSUbWIQsktAdjIpNhqtUj9X5OpzKXttDFB5xQhO+rBJTJy/1lAVNbOfxEtbgN/GOjblm448Nw95TIIV7IhNubwUP/ch6RaKAtSTSrLZVSeAQo7VChBjis01X8KRIziIHV4DSPmdB2UebmillXmYEm5xL38PKINlSfY5qkOj6IcjB8fsEKkGlYbfAmS4L+vIsDSGwlxfwR6lw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
+ s=arcselector9901;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
+ bh=ZeX3jSAkFuwxK084CxoMiUYFsHvvSwfgxpxStTwW0hA=;
+ b=i4T3JpGkpdld3vpa0NasVg9p9kgVxdqElGI/0K+kZNAcQAu9Y5Y8kp6OelEjwix56VfJFLUgQiahZfHZrlzyFyO8FJYxKzXeMh6ZHTQEwt9r+HzfWfZBYS0f6O8NO1aKRRVjsoYlPDCBSPXe8Z8VaFV0DsSZVKItMulOrXzTo6LdTmzQe29eqglzmr5LzEUTdWdXl3Zbo3darAGo+iMH5pGKXJHh64qX2RFEwTnEPTXpuaVBCHdg+g7V7f0o6Khu2E39b3B3PW5pdGumRKGsReWnKYWKD6zMIINat5Ri3CS55eF47drb+Fzjoby2SiEKBQr1pLLmLqOdm36fT/EzIg==
+ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=fail (sender ip is
+ 35.157.127.76) smtp.rcpttodomain=m8s.world smtp.mailfrom=fr.ch; dmarc=none
+ action=none header.from=fr.ch; dkim=none (message not signed); arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=etatfr.onmicrosoft.com; s=selector2-etatfr-onmicrosoft-com;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-SenderADCheck;
+ bh=ZeX3jSAkFuwxK084CxoMiUYFsHvvSwfgxpxStTwW0hA=;
+ b=l9TF6nC65cn55kh2YX4PYoUbnIMAHy5as3RZhMFL3dywawM1OeIQbmfCDOGCav/frmoY5wqqJcRS6AN/0dCYameKFtB7SVCzjE8t5emiRU8KmGyzbnMwV0k3+U6Tp1vsQq33W1ODlCFbipCSocMQB7k5spzQapbttf6/S2qhHPA=
+Received: from ZR0P278CA0184.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:44::19)
+ by GV0P278MB1105.CHEP278.PROD.OUTLOOK.COM (2603:10a6:710:4d::13) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.6792.28; Tue, 19 Sep
+ 2023 13:35:58 +0000
+Received: from ZR0CHE01FT018.eop-che01.prod.protection.outlook.com
+ (2603:10a6:910:44:cafe::81) by ZR0P278CA0184.outlook.office365.com
+ (2603:10a6:910:44::19) with Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.6792.27 via Frontend
+ Transport; Tue, 19 Sep 2023 13:35:58 +0000
+X-MS-Exchange-Authentication-Results: spf=fail (sender IP is 35.157.127.76)
+ smtp.mailfrom=fr.ch; dkim=none (message not signed) header.d=none;dmarc=none
+ action=none header.from=fr.ch;
+Received-SPF: Fail (protection.outlook.com: domain of fr.ch does not designate
+ 35.157.127.76 as permitted sender) receiver=protection.outlook.com;
+ client-ip=35.157.127.76; helo=[127.0.0.1];
+Received: from [127.0.0.1] (35.157.127.76) by
+ ZR0CHE01FT018.mail.protection.outlook.com (20.128.122.78) with Microsoft SMTP
+ Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ 15.20.6813.18 via Frontend Transport; Tue, 19 Sep 2023 13:35:57 +0000
+X-Mailer: Drupal
+Sender: =?utf-8?Q?=C3=89tat?= de Fribourg <no-reply@fr.ch>
+Subject: Votre demande / Ihre Anfrage
+From: Etat de Fribourg - Staat Freiburg <no_reply@fr.ch>
+Reply-To: no_reply@fr.ch
+To: anthony@m8s.world
+Message-ID: <4cd82238b28eb804826f1c34ef275640@fr.ch>
+MIME-Version: 1.0
+Date: Tue, 19 Sep 2023 15:35:57 +0200
+Content-Type: multipart/alternative; boundary=qn3ifWUW
+X-EOPAttributedMessage: 0
+X-MS-PublicTrafficType: Email
+X-MS-TrafficTypeDiagnostic: ZR0CHE01FT018:EE_|GV0P278MB1105:EE_
+X-MS-Office365-Filtering-Correlation-Id: 49e4ed5a-0caa-4c1f-e39c-08dbb9155b1f
+X-MS-Exchange-SenderADCheck: 1
+X-MS-Exchange-AntiSpam-Relay: 0
+X-Microsoft-Antispam: BCL:0;
+X-Microsoft-Antispam-Message-Info:
+	c8UUCpBD7HQxu/2IelMnm+YKblqxQaPMzD8bTvTpDYHrPpeFPwj+zOWZXEjxovgMVu2l7mVHaDgdryKzO+Z6+rgmYQNMvY6+4Vw7jPFxXl8uH1Z4ChXjBCMr6gNXVfYThnWgcDY9eIPK7+mYuNBE69B77ZZDbvQm6OnIgdFcYXWszE2WI3ltKxlhgBa1o3+GCtFZRkoYlnLys3Wx8Iqr5AbfF34Zobt0510ELYlblJmOaXY3s6oWJeRZb+0xAoQBDxZLxqjthX7MoTE5qi+U0ysbBhixTL81VcdLH2lAQCQTqrqjdvnnnkwBPiGBrlvOhCKUF+fOLoj7iZL/beLdf2tbX4ptwY1Egg3rMkCUSkoCzlkqvULf/FrPMSa9nP7E0ihubTAJOdfyDh1PzRoBSRQZPIe0rStx9VA5qshZ6l4KuVSdoMLDx3EX342m63jzYZX5eVzPuGzYzvHyv3212n8XR7NZwZJqZd8h/uc2ZP57AJtY0PkgBTzeTWzEkK+Zl+Heh++Uy1S47XAzrE3PHKFMUnSTyJEDAmOjalPDJ4KQ4fr7YmB7+L0gxFVFtQzsoxz4dILQXa5iflrj7Yji2kMBKLi266eYIqpvdlKlb3aclFXNIVA1X30oEuC0g5DFZaUMS2U2BS6DSKniLkdeM4YDfBkZF8LCszi+4zVfExxhu1wzVW+se09dTBD4D6TDo/7eUUeQaR8ADKhhI5EwmAPgdIAS9FvWApcYIcBKnnq/O5k4yOh0J3eKQtQSouFCrksH/q3uXfyl8e9ihD17KA==
+X-Forefront-Antispam-Report:
+	CIP:35.157.127.76;CTRY:DE;LANG:fr;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:[127.0.0.1];PTR:ec2-35-157-127-76.eu-central-1.compute.amazonaws.com;CAT:NONE;SFS:(13230031)(6049001)(4636009)(136003)(376002)(396003)(39860400002)(346002)(82310400011)(186009)(61400799006)(451199024)(36840700001)(46966006)(108616005)(7846003)(24736004)(33964004)(478600001)(6486002)(26005)(47076005)(9316004)(83380400001)(956004)(2616005)(7126003)(336012)(966005)(3450700001)(2906002)(70206006)(8676002)(7246003)(70586007)(16576012)(36736006)(5660300002)(8936002)(316002)(41300700001)(6916009)(40480700001)(36860700001)(36756003)(15974865002)(166002)(356005)(82740400003)(81166007);DIR:OUT;SFP:1101;
+X-OriginatorOrg: fr.ch
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: 19 Sep 2023 13:35:57.7012
+ (UTC)
+X-MS-Exchange-CrossTenant-Network-Message-Id: 49e4ed5a-0caa-4c1f-e39c-08dbb9155b1f
+X-MS-Exchange-CrossTenant-Id: 75efd574-bdc5-4c5d-8adf-da50a97782ac
+X-MS-Exchange-CrossTenant-OriginalAttributedTenantConnectingIp: TenantId=75efd574-bdc5-4c5d-8adf-da50a97782ac;Ip=[35.157.127.76];Helo=[[127.0.0.1]]
+X-MS-Exchange-CrossTenant-AuthSource:
+	ZR0CHE01FT018.eop-che01.prod.protection.outlook.com
+X-MS-Exchange-CrossTenant-AuthAs: Anonymous
+X-MS-Exchange-CrossTenant-FromEntityHeader: HybridOnPrem
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: GV0P278MB1105
+X-Rspamd-Server: rspam08
+X-Rspam-User: 
+X-Rspamd-Queue-Id: 0E409A0007
+X-Spam-Status: No, score=2.51
+X-Stat-Signature: sg7en7mmgomcucwry3hiuf6sdmbp7gau
+X-HE-Tag: 1695130561-784684
+X-HE-Meta: U2FsdGVkX1+4NBe6+kVi+2o9qnc+SJAjd43ZXIcGRulmAuJ+vUOSZG6ht5l6TPKuPNrCx0FEpqdYIbRIBIuSVn2i5WPSSIzpAKY9gXDnNn7mdcJMuhvstlVfwxwAkavXmkLHYyW4r8MxN+kkPK5Bzhd+HZms7qM4YQpiNbsth0/Z+9HyoXZ6W1QRUzIAN1VFEDQMBwmxMdzMrm7P/QKrpJZLufuoXhSym5hmJl9Js67ZZaGQmaKeR6OcbmbVwErpQZV1KVnt5Pm4aqGkPRSdmAKJTaUJUXdmMDFpTED8f633NJk8bEQkUq57grHAumkCBGY++S5hEt9MKb425E+tdU3tuOXaN7oyUG4q0JFjs1cONLK4MsdPC1/Lkx1uFxiR/yVRSygyXg7f/40u3nrkgsDbQICC7f+6CmiQQUw/SiCW5LOFrrX1bjJDxpoxZZl+g0Pma+xrFvDmQrFSXSbtmP45G7m6MYS5y80sqcW6iPuLbSTKmvtJFELAMAbBHI0DxTQNI8XuqyEMTTS11wzMkuK1nCrvsuVmHu99TWVOsRkptOplHgrng3Y6IysiYgzq6Qy4MST3vn8DenX5Ox6W94cfrthsWfnFIjyqnDGfw9c5uVaap6/wWlN323vaNFAKrJnCeUKa/Fz1i9g9+U6XhmgSrHtq5ZY5
+
+--qn3ifWUW
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Bonjour,
+
+Nous vous remercions de votre demande que nous allons traiter=
+ dans les
+plus brefs d=C3=A9lais.
+
+Meilleures salutations.
+
+__
+=
+POUVOIR JUDICIAIRE
+ETAT DE FRIBOURG
+STAAT FREIBURG
+www.fr.ch
+[https=
+://www.fr.ch/?mtm_campaign=3DWebform&mtm_source=3Demail&mtm_cid=3Dgeneral_c=
+ontact]
+
+-------------------------
+
+Soumis le Mar 19.09.2023 - 15:3=
+5. Les valeurs soumises sont:
+
+>=C2=A0Direction=C2=A0/=C2=A0Services
+=
+>=C2=A0Pouvoir=C2=A0judiciaire
+>=C2=A0
+>=C2=A0Votre=C2=A0nom
+>=C2=
+=A0Anthony
+>=C2=A0
+>=C2=A0Votre=C2=A0pr=C3=A9nom
+>=C2=A0Bain
+>=
+=C2=A0
+>=C2=A0Votre=C2=A0courriel
+>=C2=A0anthony@m8s.world
+>=C2=A0
+=
+>=C2=A0T=C3=A9l=C3=A9phone
+>=C2=A007907948656=C2=A0[tel:07907948656]
+>=
+=C2=A0
+>=C2=A0Adresse,=C2=A0No
+>=C2=A012=C2=A0Brooke's=C2=A0Taylor=
+=C2=A0Court
+>=C2=A0
+>=C2=A0NPA,=C2=A0Lieu
+>=C2=A0OX11UB
+>=C2=A0
+>=
+=C2=A0Objet=C2=A0de=C2=A0la=C2=A0demande
+>=C2=A0Mise=C2=A0=C3=A0=C2=A0jou=
+r=C2=A0de=C2=A0la=C2=A0plainte
+>=C2=A0
+>=C2=A0Message
+>=C2=A0Chers=
+=C2=A0Messieurs/Madames,
+>=C2=A0
+>=C2=A0Pourriez-vous=C2=A0fournir=
+=C2=A0une=C2=A0mise=C2=A0=C3=A0=C2=A0jour=C2=A0de=C2=A0l'=C3=A9tat=C2=A0du=
+=C2=A0cas=C2=A0:
+>=C2=A0
+>=C2=A0Anthony=C2=A0Bain=C2=A0&=C2=A0Bain=
+=C2=A0International=C2=A0Trading=C2=A0&=C2=A0Development=C2=A0SA
+>=C2=
+=A0
+>=C2=A0V
+>=C2=A0
+>=C2=A0Le=C2=A0canton=C2=A0de=C2=A0Fribourg
+>=
+=C2=A0
+>=C2=A0int=C3=A9grant=C2=A0des=C2=A0plaintes=C2=A0contre=C2=A0:
+=
+>=C2=A0
+>=C2=A0R=C3=A9seau=C2=A0fribourgeois=C2=A0de=C2=A0sant=C3=A9=
+=C2=A0mentale
+>=C2=A0R=C3=A9seau=C2=A0Sant=C3=A9=C2=A0et=C2=A0Social=
+=C2=A0de=C2=A0la=C2=A0Gruy=C3=A8re
+>=C2=A0Minist=C3=A8re=C2=A0Public=
+=C2=A0D=C3=A9put=C3=A9
+>=C2=A0Office=C2=A0cantonal=C2=A0des=C2=A0faillite=
+s
+>=C2=A0Tribunal=C2=A0de=C2=A0l'arrondissement=C2=A0de=C2=A0la=C2=A0Gruy=
+=C3=A8re
+>=C2=A0Service=C2=A0de=C2=A0la=C2=A0population=C2=A0et=C2=A0des=
+=C2=A0migrants
+>=C2=A0
+>=C2=A0Merci=C2=A0pour=C2=A0votre=C2=A0consid=
+=C3=A9ration.
+>=C2=A0
+>=C2=A0Salutations
+>=C2=A0
+>=C2=A0Anthony=
+=C2=A0Bain
+>=C2=A0
+>=C2=A0URL
+>=C2=A0https://www.fr.ch/pj/contact
+
+--qn3ifWUW
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+
+<html>
+<body>
+<div class=3D"email-type-webform email-sub-type-genera=
+l-contact-email-confirmation">
+  <table width=3D"100%" cellpadding=3D"0" =
+cellspacing=3D"0">
+    <tr>
+      <td>
+        <div style=3D"padding:=
+ 0px 0px 0px 0px;" class=3D"clearfix">
+         =20
+<p>Bonjour,</p>
+<p>=
+Nous vous remercions de votre demande que nous allons traiter dans les plus=
+ brefs d=C3=A9lais.</p>
+<p>Meilleures salutations.</p>
+<p>__<br /><stro=
+ng>Pouvoir judiciaire</strong><br />
+ETAT DE FRIBOURG<br />
+STAAT FREIB=
+URG<br /><a href=3D"https://www.fr.ch/?mtm_campaign=3DWebform&amp;mtm_sourc=
+e=3Demail&amp;mtm_cid=3Dgeneral_contact">www.fr.ch</a></p>
+<hr /><p>Soumi=
+s le Mar 19.09.2023 - 15:35. Les valeurs soumises sont:</p>
+<blockquote><=
+p>  Direction / Services<br />Pouvoir judiciaire</p>
+<p>  Votre nom<br />=
+Anthony</p>
+<p>  Votre pr=C3=A9nom<br />Bain</p>
+<p>  Votre courriel<br=
+ /><a href=3D"mailto:anthony@m8s.world">anthony@m8s.world</a></p>
+<p>  T=
+=C3=A9l=C3=A9phone<br /><a href=3D"tel:07907948656">07907948656</a></p>
+<=
+p>  Adresse, No<br />12 Brooke's Taylor Court</p>
+<p>  NPA, Lieu<br />OX1=
+1UB</p>
+<p>  Objet de la demande<br />Mise =C3=A0 jour de la plainte</p>=
+
+<p>  Message<br />Chers Messieurs/Madames,</p>
+<p>Pourriez-vous fourni=
+r une mise =C3=A0 jour de l'=C3=A9tat du cas=C2=A0:</p>
+<p>Anthony Bain &=
+amp; Bain International Trading &amp; Development SA</p>
+<p>V</p>
+<p>Le=
+ canton de Fribourg</p>
+<p>int=C3=A9grant des plaintes contre=C2=A0:</p>=
+
+<p>R=C3=A9seau fribourgeois de sant=C3=A9 mentale<br />
+R=C3=A9seau Sa=
+nt=C3=A9 et Social de la Gruy=C3=A8re<br />
+Minist=C3=A8re Public D=C3=
+=A9put=C3=A9<br />
+Office cantonal des faillites<br />
+Tribunal de l'ar=
+rondissement de la Gruy=C3=A8re<br />
+Service de la population et des mig=
+rants</p>
+<p>Merci pour votre consid=C3=A9ration.</p>
+<p>Salutations</p=
+>
+<p>Anthony Bain</p>
+<p>  URL<br />https://www.fr.ch/pj/contact</p>
+=
+</blockquote>
+
+        </div>
+      </td>
+    </tr>
+  </table>
+=
+</div>
+</body>
+</html>
+
+--qn3ifWUW--

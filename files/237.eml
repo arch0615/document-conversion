@@ -1,0 +1,795 @@
+Return-Path: anthony@m8s.world
+Delivered-To: anthony@m8s.world
+X-FDA: 81379528902.37.346BE94
+Received: from mail-qt1-f197.google.com (mail-qt1-f197.google.com [209.85.160.197])
+	by imf23.b.hostedemail.com (Postfix) with ESMTP id A46C516000E
+	for <anthony@m8s.world>; Tue, 24 Oct 2023 07:29:07 +0000 (UTC)
+Authentication-Results: imf23.b.hostedemail.com;
+	dkim=none;
+	spf=none (imf23.b.hostedemail.com: domain of anthony@m8s.world has no SPF policy when checking 209.85.160.197) smtp.mailfrom=anthony@m8s.world;
+	arc=pass ("google.com:s=arc-20160816:i=1");
+	dmarc=none
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=hostedemail.com;
+	s=arc-20220608; t=1698132547;
+	h=from:from:sender:reply-to:reply-to:subject:subject:date:date:
+	 message-id:message-id:to:to:cc:mime-version:mime-version:
+	 content-type:content-type:content-transfer-encoding:
+	 in-reply-to:in-reply-to:references:references;
+	bh=2tEyTydY3hlV1pvVZb3LqruREiLBnG01MEcGc5SvJBI=;
+	b=oJ2+eaARxBnMJK/dhFQZ8etwui+83Cz+1vuu4NWPc31BtOFNhuQ939c+6vZqdg7pLx0UqL
+	nosUm41ymnHm9e/0IkFUKLXYsCjX4B4+qibawpuftpHJEzpdr4vgL3Aqp4waRXuod8DtmE
+	68OagpkS4HtxXX2Hgep/Z+oBMi6GLGA=
+ARC-Authentication-Results: i=2;
+	imf23.b.hostedemail.com;
+	dkim=none;
+	spf=none (imf23.b.hostedemail.com: domain of anthony@m8s.world has no SPF policy when checking 209.85.160.197) smtp.mailfrom=anthony@m8s.world;
+	arc=pass ("google.com:s=arc-20160816:i=1");
+	dmarc=none
+ARC-Seal: i=2; s=arc-20220608; d=hostedemail.com; t=1698132547; a=rsa-sha256;
+	cv=pass;
+	b=S7sr0hwNBGuW4AdrRd/oG3oyxZxjk07yBNba1tJzsGSrGv4Pwol1bvLFeGd906gwpaz3VH
+	ujqMhut8hDCeHWQP7Ft4BPaCIAgcNaR3ugfylOgKUsrYXpd8loy2PaUnXQ8dLZ4xyjAIWF
+	i0OufdNbiRbSo+gxHD1yExFpxN4pV0U=
+Received: by mail-qt1-f197.google.com with SMTP id d75a77b69052e-41cd5166101so54436341cf.0
+        for <anthony@m8s.world>; Tue, 24 Oct 2023 00:29:07 -0700 (PDT)
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20230601; t=1698132546; x=1698737346;
+        h=organization:message-id:references:in-reply-to:mail-reply-to
+         :reply-to:subject:to:from:date:mime-version:x-gm-message-state
+         :x-original-authentication-results:from:to:cc:subject:date
+         :message-id:reply-to;
+        bh=2tEyTydY3hlV1pvVZb3LqruREiLBnG01MEcGc5SvJBI=;
+        b=xBpsJPdT3G318PDb2K2LWyWGQyCLX/+rwJxk7AVX7dcGcG0pmJsd+f3pzmSQ2zBrDv
+         lu+hQXHmEFFp8W5qOyH4aSQYlzRPGjOUBNkEgfVV2Qz3YNC8nxaGEhw+EMycMyXaque+
+         KqYf33TYVfJ0+fm0B8JdmrO5FyCO7ncp6JX56Og7ajPgqmK9UmqCcj+0zcAlbG+hht46
+         zN7l6dk2GdrKnWQLe0R+JvDsEqqQpEinWwslLoxWQGsZ1DhQndF2R5XCn+VfB/o1minu
+         4SrksCiTc3wjsEX8Ml2nS8fRcNXxKAst/FCWQI7FF4f84gmUZLBKprTpG9MWac4qVVm4
+         egZA==
+X-Original-Authentication-Results: mx.google.com;       spf=neutral (google.com: 64.98.42.243 is neither permitted nor denied by best guess record for domain of anthony@m8s.world) smtp.mailfrom=anthony@m8s.world
+X-Gm-Message-State: AOJu0YyWDZkvBZQ/9Leu0AnqoqBXV3xnYmoEqvYRrbuIChlIZWl3I9Yo
+	hP8XqXaDIzDpIkhxBAir9M7BQfwTK7DzsBE+ieiF1MtFGhnJdVBgKIrEFdruWGHAXgUy/f+iOgc
+	uImIwKYDKx7Pem25K4y1FEHspjIy2XKH9p9wms/k=
+X-Received: by 2002:a05:622a:2c9:b0:419:8f42:8c45 with SMTP id a9-20020a05622a02c900b004198f428c45mr14506085qtx.8.1698132546686;
+        Tue, 24 Oct 2023 00:29:06 -0700 (PDT)
+X-Google-Smtp-Source: AGHT+IFhOjskKAtkBLbsgPQ62Jpd/kORNQnAdMOgS8kpkyhEow8Nto4n2PNGWh10K8UOq0a30eCQ
+X-Received: by 2002:a05:622a:2c9:b0:419:8f42:8c45 with SMTP id a9-20020a05622a02c900b004198f428c45mr14506024qtx.8.1698132545008;
+        Tue, 24 Oct 2023 00:29:05 -0700 (PDT)
+ARC-Seal: i=1; a=rsa-sha256; t=1698132544; cv=none;
+        d=google.com; s=arc-20160816;
+        b=LSML2V0tGlF8DrQBYk2qpajNPNPeJNoy4z1I8l67SCyXnnGCAZr5zTFYttsKK/6r0G
+         JK6epKYvqpk3SjOHnpsLc1vcOBFDzU5JrIew+fapYcVvboGS/q0EuBO9iCqzGLdRgUlS
+         mtN43Xa0oKa1yFri8JKSOriCFbKUzMiWx/CrwiAtzeb8mi3CvVWW3zDeMbh1J1I7nK7e
+         sL5+/Muunak+p4z8WEWU2vSbWyes9MuH2cBusV5ROU8XlOJ1XsPXAnvhWCh7qyeHKnBo
+         1CgJxZw9wHBVflQz7QwUMnQ1iepd5JplKbEHSK5bpYvf9ZdnwVCqKePFOJ14C40RaEy5
+         eZOg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20160816;
+        h=organization:message-id:references:in-reply-to:mail-reply-to
+         :reply-to:subject:to:from:date:mime-version;
+        bh=2tEyTydY3hlV1pvVZb3LqruREiLBnG01MEcGc5SvJBI=;
+        fh=1jqT2cFpg6Z0PLur8ySspfF2FG+4TaAZd2vmsFdiPBs=;
+        b=C9GialjGOdPJ0Tw9Dx1HQAiEf0unXnMC+OFE6P0Nldc5j3TvvEAiia/xpKn4YXsRJ5
+         icBMig2wWA/f+oDjiMU+iZHmFYIpEyaOz4b3NtzvP0s02V4AGejmjmBfbGld8Uidl70w
+         8mZWGBTh57MUd+P0M/aYoy0hAFPP/+SGx3D/0qcaJJaK2rJxxXde2FEDTVOXKCukE98B
+         gzy6jaV0cvXc2dtuT8RW+FQuifc1UQbD/bLjUgKyqWNDpOQ4fKcIqtN0E+xqXFp4IA9f
+         aZ3QfvZAySOnXZY8vTpSsbu+zuSEyqSfytmveTZA0DIxvjd+jPLcZwBYACvs/gqJXAYE
+         GaYw==
+ARC-Authentication-Results: i=1; mx.google.com;
+       spf=neutral (google.com: 64.98.42.243 is neither permitted nor denied by best guess record for domain of anthony@m8s.world) smtp.mailfrom=anthony@m8s.world
+Received: from relay.b.hostedemail.com (smtprelay0243.b.hostedemail.com. [64.98.42.243])
+        by mx.google.com with ESMTPS id c18-20020ac85a92000000b0041986d97925si6952040qtc.299.2023.10.24.00.29.04
+        for <bainzy@bainzy.com>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 24 Oct 2023 00:29:04 -0700 (PDT)
+Received-SPF: neutral (google.com: 64.98.42.243 is neither permitted nor denied by best guess record for domain of anthony@m8s.world) client-ip=64.98.42.243;
+Received: from omf15.b.hostedemail.com (omf15 [10.200.6.78])
+	by unirelay05.b.hostedemail.com (Postfix) with ESMTP id 4830D180548;
+	Tue, 24 Oct 2023 07:29:04 +0000 (UTC)
+Received: from [HIDDEN] (Authenticated sender: anthony@m8s.world) by omf15.b.hostedemail.com (Postfix) with ESMTPA id 26306180003;
+	Tue, 24 Oct 2023 07:29:00 +0000 (UTC)
+MIME-Version: 1.0
+Date: Tue, 24 Oct 2023 08:28:59 +0100
+From: =?UTF-8?Q?=27An_idea_is_only_an_idea=2C_a_product_is_an_idea_given_?=
+ =?UTF-8?Q?life=27=2E_=E2=84=A2?= <anthony@m8s.world>
+To: =?UTF-8?Q?Gigon_No=C3=A9mie?= <Noemie.Gigon@fr.ch>
+Subject: =?UTF-8?Q?Re=3A_TR=3A_R=C3=A9ponse_automatique=C2=A0=3A_Num?=
+ =?UTF-8?Q?=C3=A9ro_du_dossier=3A_50_2019_116?=
+Reply-To: anthony@m8s.world
+Mail-Reply-To: anthony@m8s.world
+In-Reply-To: <GV0P278MB006813B651D9A4E180AFE51788DFA@GV0P278MB0068.CHEP278.PROD.OUTLOOK.COM>
+References: <6613d05c8a1dc655fd787c34a08898a8@m8s.world>
+ <ecbdeb457db5123a670e9ef22925cfdf@m8s.world>
+ <GV0P278MB0068984812E36E96549A583E88409@GV0P278MB0068.CHEP278.PROD.OUTLOOK.COM>
+ <2e409665506263e7087c0ab9208e5839@m8s.world>
+ <bebffa7fa1104fcc99b768e8841676d5@GV0P278MB0068.CHEP278.PROD.OUTLOOK.COM>
+ <43acff53618379ef473f5e4391cd6801@m8s.world>
+ <GV0P278MB0068F70AE096E1671F8140498815A@GV0P278MB0068.CHEP278.PROD.OUTLOOK.COM>
+ <e2c21c06c54189da46f634a14fc1db08@m8s.world>
+ <GV0P278MB006813B651D9A4E180AFE51788DFA@GV0P278MB0068.CHEP278.PROD.OUTLOOK.COM>
+Message-ID: <0bddc799e2473e4fa76da0e64d71e70b@m8s.world>
+X-Sender: anthony@m8s.world
+Organization: M8's World Ltd (UK)
+Content-Type: multipart/alternative;
+ boundary="=_2bd3c44b9fd5c57ec07a4c5c1db9d707"
+X-Session-Marker: 616E74686F6E79406D38732E776F726C64
+X-Session-ID: U2FsdGVkX18bWPanBB++6jchhKAqCE/ZtrOdcMkwfQ4=
+X-HE-Meta: U2FsdGVkX18nBKOqZPmttXTdIyRTThm/l+JdRFKq/+urD0Y2RL8bxXBkynizJyvMXrNocORakTjXVLGVmGJfYB+e9I82LJ6zByd7joufM3XCR5zueK/jKM0uHTWv7A2K735ay4JsbdYrsB29c0bWS8ff8ebwBb4PblXuOlsXBIAZEDPjhQrUZac7w7BIPyre2DWe/AWXS8xbjJCVLE6xs7jMiLusFUcYZlgG88j707Zo4wO3xC8SIjgT4nZyADuT988+W5jVkl3e53d1pMRcSemdvxCWtdKdOzSHEQ8WH86bA3sJpOusU5TWZjmD+vxkLRjPvusUgPVEl7UWUWpZSTTk1MxgpEPtaaG9NgF0t7cArZRDqfAYbwuBJ20p+WhDAGwnzK/w8H5Qfyl4yPvpNjwMEh5xZNIdtkDqaIAZlKbYtZNiMv030xLosNzkfg5GgQk2TUYqRrD+vWqjblS/Pf2giU0YHnq5V/UzhFMMqeSiZ1izguWpYGBX2p1XMsY78Sev1k+rSNfmaU1Xz5mveEn3qCi3mFs5Lz5f1taUtzYhkcLviHJxiedXcnISSTLzIux2j08eD651XpGDvqQliKsuvM07nT0C
+X-Rspamd-Server: rspam08
+X-Spam-Status: No, score=0.30
+X-Rspam-User: 
+X-Rspamd-Queue-Id: A46C516000E
+X-Stat-Signature: c7swhkuwdao6yt88rg7g6ft8ta731ygf
+X-HE-Tag-Orig: 1698132540-364311
+X-HE-Tag: 1698132547-91992
+X-HE-Meta: U2FsdGVkX1+C5wy8g/2BL0WOEIifXNJxgEq0Cbne0mX24Nuk6L9vcAmoLgo07mhH5B4hyMshx2gKdAws+n6pqkNhPbWITQGnyTTojsprjsbHUDsSKyLtRonbcQydCw2jcuyuxojaXwpmGo0oz1oUnQezJ68UsjUOvR8c7hYClh9c7uaS0UofNKaGbW5Ojn7/5r4geK5HnSyJgW+BtkaPesM3WCh5/QHdBTGqt+W47gAN46THlZPdV8dx1/BchGkZRq4YPKYhMyTzewcPvHFaV6fTyaKtReQHKHkZh4boL6dYnlWK9uRpWVGLHdZHA4b41l4fgXbCnAJ2iErQvyqJnk9r47hOgsKTs/zBkqH+fKpc9BcfFCbPqsYMGIZ+MXK+HCdb66VEeZ/uDiLBEnMX/xw4sEL4ctE9lLFlNJbCleKp6fT8z2zVTUUrJ4L5RB3jnO2U4dLDVJAR3BtOZf89vVT95dri1hdNscoWryy3wCb5BX37pAWhJ5JL8yWScTHGFQ9CBjZkvEq0BeLQ3KoojB29PNpgoiavnvwkOdssRtw9EXknrtluh/kSf9mSwFFbjsGjuwpChMFJOsnySMTDskvG5ACulg5K9joM/CXNBK4YpOQ2d5y2Xg==
+
+--=_2bd3c44b9fd5c57ec07a4c5c1db9d707
+Content-Transfer-Encoding: 8bit
+Content-Type: text/plain; charset=UTF-8;
+ format=flowed
+
+Cher Noémie,
+
+Merci beaucoup.
+
+Anthony Bain
+---
+Founder
+M8's World Ltd
+Oxford
+OX1
+UK
+0044 7907 948 656
+anthony@m8s.world.
+---
+CEO Bain International Trading & Development SA
+C/O M8's World Ltd.
+bainzy@bainzy.com
+0044 7907 948 656.
+
+The information in this email is confidential and solely for the use of 
+the intended recipient(s).
+
+If you receive this email in error, please notify the sender and delete 
+the email from your system immediately. In such circumstances, you must 
+not make any use of the email or its contents.
+
+Views expressed by an individual in this email do not necessarily 
+reflect the views of M8's World Ltd.
+
+Computer viruses may be transmitted by email. M8's World Ltd accepts no 
+liability for any damage caused by any virus transmitted by this email.
+
+E-mail transmission cannot be guaranteed to be secure or error-free.
+
+It is possible that information may be intercepted, corrupted, lost, 
+destroyed, arrive late or incomplete, or contain viruses.
+
+The sender does not accept liability for any errors or omissions in the 
+contents of this message, which arise as a result of e-mail 
+transmission.
+
+M8's World Ltd wishes you a very nice day!
+
+On 2023-10-24 07:04, Gigon Noémie wrote:
+
+> Madame, Monsieur,
+> 
+> Je vous transmets ci-joint le courrier de Monsieur Anthony BAIN.
+> 
+> Avec mes meilleures salutations.
+> 
+> Noémie Gigon, Secrétaire
+> 
+> noemie.gigon@fr.ch
+> 
+> --
+> Tribunal de la Gruyère
+> Bezirksgericht Greyerz
+> Rue de l'Europe 10, Case postale, 1630 Bulle
+> T +41 26 305 64 44
+> 
+> --
+> ETAT DE FRIBOURG
+> STAAT FREIBURG
+> 
+> De : 'An idea is only an idea, a product is an idea given life'. (tm) 
+> <anthony@m8s.world>
+> Envoyé : lundi, 23 octobre 2023 13:21
+> À : Gigon Noémie <Noemie.Gigon@fr.ch>
+> Objet : Re: Réponse automatique : Numéro du dossier: 50 2019 116
+> 
+> Chère Noémie Gigon,
+> 
+> Je vous prie de m'excuser de devoir communiquer avec vous de cette 
+> manière, mais je vous écris pour vous demander de bien vouloir 
+> transmettre la lettre ci-jointe au Ministère Public MP.
+> 
+> Cette lettre est un suivi du dossier de M. Anthony Bain et Bain 
+> International Trading & Development SA, qui a été transmis au Ministère 
+> Public MP le 14 août 2023.
+> 
+> Dans cette lettre, M. Bain demande un rapport d'étape sur le dossier et 
+> fournit ses coordonnées, y compris son adresse e-mail. Il demande 
+> également au Ministère Public MP de lui fournir une adresse e-mail afin 
+> que toutes les communications puissent continuer à se faire par voie 
+> électronique.
+> 
+> Je vous serais reconnaissant de bien vouloir transmettre cette lettre 
+> au Ministère Public MP dès que possible. Je vous remercie de votre 
+> temps et de votre aide.
+> 
+> Sincèrement,
+> 
+> Anthony Bain.
+> ---
+> Founder
+> M8's World Ltd
+> Oxford
+> OX1
+> UK
+> 0044 7907 948 656
+> anthony@m8s.world.
+> ---
+> CEO Bain International Trading & Development SA
+> C/O M8's World Ltd.
+> bainzy@bainzy.com
+> 0044 7907 948 656.
+> 
+> The information in this email is confidential and solely for the use of 
+> the intended recipient(s).
+> 
+> If you receive this email in error, please notify the sender and delete 
+> the email from your system immediately. In such circumstances, you must 
+> not make any use of the email or its contents.
+> 
+> Views expressed by an individual in this email do not necessarily 
+> reflect the views of M8's World Ltd.
+> 
+> Computer viruses may be transmitted by email. M8's World Ltd accepts no 
+> liability for any damage caused by any virus transmitted by this email.
+> 
+> E-mail transmission cannot be guaranteed to be secure or error-free.
+> 
+> It is possible that information may be intercepted, corrupted, lost, 
+> destroyed, arrive late or incomplete, or contain viruses.
+> 
+> The sender does not accept liability for any errors or omissions in the 
+> contents of this message, which arise as a result of e-mail 
+> transmission.
+> 
+> M8's World Ltd wishes you a very nice day!
+> 
+> On 2023-08-16 09:39, Gigon Noémie wrote:
+> 
+> Monsieur,
+> 
+> Je vous confirme avoir transmis votre courriel au Ministère public.
+> 
+> Si vous souhaitez à l'avenir leur transmettre des courriels, je vous 
+> laisse vous adresser directement à eux à l'adresse : mp@fr.ch
+> 
+> Avec mes meilleures salutations.
+> 
+> Noémie Gigon, Secrétaire
+> 
+> noemie.gigon@fr.ch
+> 
+> --
+> Tribunal de la Gruyère
+> Bezirksgericht Greyerz
+> Rue de l'Europe 10, Case postale, 1630 Bulle
+> T +41 26 305 64 44
+> 
+> --
+> ETAT DE FRIBOURG
+> STAAT FREIBURG
+> 
+> De : 'An idea is only an idea, a product is an idea given life'. (tm) 
+> <anthony@m8s.world>
+> Envoyé : lundi, 14 août 2023 12:45
+> À : Gigon Noémie <Noemie.Gigon@fr.ch>
+> Objet : Re: Réponse automatique : Numéro du dossier: 50 2019 116
+> 
+> Chère Naomie
+> 
+> Veuillez confirmer que vous avez transmis cette nouvelle plainte contre 
+> l'OFAIL au Ministère Public MP
+> 
+> https://www.dropbox.com/t/Kmzzfa3dCXvMitL8
+> 
+> Merci pour votre aide
+> 
+> Anthony Bain
+> 
+> ---
+> Founder
+> M8's World Ltd
+> Oxford
+> OX1
+> UK
+> 0044 7907 948 656
+> anthony@m8s.world.
+> ---
+> CEO Bain International Trading & Development SA
+> C/O M8's World Ltd.
+> bainzy@bainzy.com
+> 0044 7907 948 656.
+> 
+> The information in this email is confidential and solely for the use of 
+> the intended recipient(s).
+> 
+> If you receive this email in error, please notify the sender and delete 
+> the email from your system immediately. In such circumstances, you must 
+> not make any use of the email or its contents.
+> 
+> Views expressed by an individual in this email do not necessarily 
+> reflect the views of M8's World Ltd.
+> 
+> Computer viruses may be transmitted by email. M8's World Ltd accepts no 
+> liability for any damage caused by any virus transmitted by this email.
+> 
+> E-mail transmission cannot be guaranteed to be secure or error-free.
+> 
+> It is possible that information may be intercepted, corrupted, lost, 
+> destroyed, arrive late or incomplete, or contain viruses.
+> 
+> The sender does not accept liability for any errors or omissions in the 
+> contents of this message, which arise as a result of e-mail 
+> transmission.
+> 
+> M8's World Ltd wishes you a very nice day!
+> 
+> On 2023-06-24 10:50, Gigon Noémie wrote:
+> 
+> Madame, Monsieur,
+> 
+> Je vous remercie de votre envoi. Je suis actuellement absente jusqu'au
+> 17 juillet 2023 inclus.
+> 
+> Votre courriel n'étant pas redirigé, merci de vous adresser, si 
+> nécessaire, au Tribunal de la Gruyère, Rue de l'Europe 10, 1630 Bulle, 
+> au 026 305 64 44, ou par mail à TribunalBulle@fr.ch.
+> 
+> Avec mes remerciements.
+> 
+> Noémie Gigon, Secrétaire
+> 
+> noemie.gigon@fr.ch
+> 
+> --
+> Tribunal de la Gruyère
+> Bezirksgericht Greyerz
+> Rue de l'Europe 10, Case postale, 1630 Bulle
+> T +41 26 305 64 44, F +41 26 305 64 45
+> 
+> --
+> ETAT DE FRIBOURG
+> STAAT FREIBURG
+--=_2bd3c44b9fd5c57ec07a4c5c1db9d707
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/html; charset=UTF-8
+
+<html><head><meta http-equiv=3D"Content-Type" content=3D"text/html; charset=
+=3DUTF-8" /></head><body style=3D'font-size: 10pt; font-family: Verdana,Gen=
+eva,sans-serif'>
+<p>Cher No&eacute;mie,<br /><br />Merci beaucoup.</p>
+<div id=3D"signature">
+<div class=3D"pre" style=3D"margin: 0; padding: 0; font-family: monospace">=
+Anthony Bain<br />---<br />Founder<br />M8's World Ltd<br />Oxford<br />OX1=
+<br />UK<br />0044 7907 948 656<br /><a href=3D"mailto:anthony@m8s.world">a=
+nthony@m8s.world</a>.<br />---<br />CEO Bain International Trading &amp; De=
+velopment SA<br />C/O M8's World Ltd.<br /><a href=3D"mailto:bainzy@bainzy.=
+com">bainzy@bainzy.com</a><br />0044 7907 948 656.<br /><br /><br />
+<p>The information in this email is confidential and solely for the use of =
+the intended recipient(s).&nbsp;</p>
+<p>If you receive this email in error, please notify the sender and delete =
+the email from your system immediately. In such circumstances, you must not=
+ make any use of the email or its contents.</p>
+<p>Views expressed by an individual in this email do not necessarily reflec=
+t the views of M8's World Ltd.</p>
+<p>Computer viruses may be transmitted by email. M8's World Ltd accepts no =
+liability for any damage caused by any virus transmitted by this email.&nbs=
+p;</p>
+<p>E-mail transmission cannot be guaranteed to be secure or error-free.&nbs=
+p;</p>
+<p>It is possible that information may be intercepted, corrupted, lost, des=
+troyed, arrive late or incomplete, or contain viruses.&nbsp;</p>
+<p>The sender does not accept liability for any errors or omissions in the =
+contents of this message, which arise as a result of e-mail transmission.</=
+p>
+<p><br />M8's World Ltd wishes you a very nice day!</p>
+</div>
+</div>
+<p><br /></p>
+<p id=3D"reply-intro">On 2023-10-24 07:04, Gigon No&eacute;mie wrote:</p>
+<blockquote type=3D"cite" style=3D"padding: 0 0.4em; border-left: #1010ff 2=
+px solid; margin: 0">
+<div id=3D"replybody1">
+<style type=3D"text/css">@font-face
+	{ font-family: "Cambria Math"; }
+@font-face
+	{ font-family: Calibri; }
+@font-face
+	{ font-family: Verdana; }
+@font-face
+	{ font-family: Tahoma; }
+
+#replybody1 p.v1MsoNormal, #replybody1 li.v1MsoNormal, #replybody1 div.v1Ms=
+oNormal
+	{ margin: 0cm; font-size: 12.0pt; font-family: "Times New Roman",serif; }
+#replybody1 a:link, #replybody1 span.v1MsoHyperlink
+	{ mso-style-priority: 99; color: blue; text-decoration: underline; }
+#replybody1 p.v1v1msonormal, #replybody1 li.v1v1msonormal, #replybody1 div.=
+v1v1msonormal
+	{ mso-style-name: v1msonormal; mso-style-priority: 99; mso-margin-top-alt:=
+ auto; margin-right: 0cm; mso-margin-bottom-alt: auto; margin-left: 0cm; fo=
+nt-size: 12.0pt; font-family: "Times New Roman",serif; }
+#replybody1 p.v1v1v1msonormal, #replybody1 li.v1v1v1msonormal, #replybody1 =
+div.v1v1v1msonormal
+	{ mso-style-name: v1v1msonormal; mso-margin-top-alt: auto; margin-right: 0=
+cm; mso-margin-bottom-alt: auto; margin-left: 0cm; font-size: 12.0pt; font-=
+family: "Times New Roman",serif; }
+#replybody1 span.v1EmailStyle43
+	{ mso-style-type: personal-reply; font-family: "Calibri",sans-serif; color=
+: windowtext; }
+#replybody1 .v1MsoChpDefault
+	{ mso-style-type: export-only; font-size: 10.0pt; }
+@page WordSection1
+	{ size: 612.0pt 792.0pt; margin: 70.85pt 70.85pt 70.85pt 70.85pt; }
+#replybody1 div.v1WordSection1
+	{ }</style>
+<div lang=3D"FR-CH" style=3D"word-wrap: break-word;">
+<div class=3D"v1WordSection1">
+<p class=3D"v1MsoNormal"><span style=3D"font-size: 11.0pt; font-family: 'Ca=
+libri',sans-serif; mso-fareast-language: EN-US;">Madame, Monsieur, </span><=
+/p>
+<p class=3D"v1MsoNormal"><span style=3D"font-size: 11.0pt; font-family: 'Ca=
+libri',sans-serif; mso-fareast-language: EN-US;">&nbsp;</span></p>
+<p class=3D"v1MsoNormal"><span style=3D"font-size: 11.0pt; font-family: 'Ca=
+libri',sans-serif; mso-fareast-language: EN-US;">Je vous transmets ci-joint=
+ le courrier de Monsieur Anthony BAIN. </span></p>
+<p class=3D"v1MsoNormal"><span style=3D"font-size: 11.0pt; font-family: 'Ca=
+libri',sans-serif; mso-fareast-language: EN-US;">&nbsp;</span></p>
+<p class=3D"v1MsoNormal"><span style=3D"font-size: 11.0pt; font-family: 'Ca=
+libri',sans-serif; mso-fareast-language: EN-US;">Avec mes meilleures saluta=
+tions. </span></p>
+<p class=3D"v1MsoNormal"><span style=3D"font-size: 11.0pt; font-family: 'Ca=
+libri',sans-serif; mso-fareast-language: EN-US;">&nbsp;</span></p>
+<div>
+<p class=3D"v1MsoNormal" style=3D"punctuation-wrap: simple;"><strong><span =
+style=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: navy;">=
+No&eacute;mie Gigon</span></strong><span style=3D"font-size: 10.0pt; font-f=
+amily: 'Arial',sans-serif; color: navy;">, Secr&eacute;taire</span></p>
+<p class=3D"v1MsoNormal" style=3D"punctuation-wrap: simple;"><u><span style=
+=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: blue;"><a hr=
+ef=3D"mailto:noemie.gigon@fr.ch" rel=3D"noreferrer"><span style=3D"color: #=
+0563c1;">noemie.gigon@fr.ch</span></a></span></u><span style=3D"color: navy=
+;"></span></p>
+<p class=3D"v1MsoNormal" style=3D"punctuation-wrap: simple;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: navy;">&mdash;<=
+br /><strong>Tribunal de la Gruy&egrave;re</strong><br /><strong>Bezirksger=
+icht Greyerz</strong><br />Rue de l'Europe 10, Case postale, 1630 Bulle<br =
+/>T +41 26 305 64 44</span></p>
+<p class=3D"v1MsoNormal"><span style=3D"font-size: 10.0pt; font-family: 'Ar=
+ial',sans-serif; color: navy;">&mdash;<br />ETAT DE FRIBOURG<br />STAAT FRE=
+IBURG</span><span style=3D"font-size: 11.0pt; font-family: 'Calibri',sans-s=
+erif; color: #1f497d;"></span></p>
+</div>
+<p class=3D"v1MsoNormal"><span style=3D"font-size: 11.0pt; font-family: 'Ca=
+libri',sans-serif; mso-fareast-language: EN-US;">&nbsp;</span></p>
+<div>
+<div style=3D"border: none; border-top: solid #E1E1E1 1.0pt; padding: 3.0pt=
+ 0cm 0cm 0cm;">
+<p class=3D"v1MsoNormal"><strong><span style=3D"font-size: 11.0pt; font-fam=
+ily: 'Calibri',sans-serif;">De&nbsp;:</span></strong><span style=3D"font-si=
+ze: 11.0pt; font-family: 'Calibri',sans-serif;"> 'An idea is only an idea, =
+a product is an idea given life'. &trade; &lt;anthony@m8s.world&gt; <br /><=
+strong>Envoy&eacute;&nbsp;:</strong> lundi, 23 octobre 2023 13:21<br /><str=
+ong>&Agrave;&nbsp;:</strong> Gigon No&eacute;mie &lt;Noemie.Gigon@fr.ch&gt;=
+<br /><strong>Objet&nbsp;:</strong> Re: R&eacute;ponse automatique&nbsp;: N=
+um&eacute;ro du dossier: 50 2019 116</span></p>
+</div>
+</div>
+<p class=3D"v1MsoNormal">&nbsp;</p>
+<p style=3D"background: white;"><span style=3D"font-family: 'Arial',sans-se=
+rif; color: #1f1f1f;">Ch&egrave;re No&eacute;mie Gigon,</span></p>
+<p style=3D"background: white;"><span style=3D"font-family: 'Arial',sans-se=
+rif; color: #1f1f1f;">Je vous prie de m'excuser de devoir communiquer avec =
+vous de cette mani&egrave;re, mais je vous &eacute;cris pour vous demander =
+de bien vouloir transmettre la lettre ci-jointe au Minist&egrave;re Public =
+MP.</span></p>
+<p style=3D"background: white;"><span style=3D"font-family: 'Arial',sans-se=
+rif; color: #1f1f1f;">Cette lettre est un suivi du dossier de M. Anthony Ba=
+in et Bain International Trading &amp; Development SA, qui a &eacute;t&eacu=
+te; transmis au Minist&egrave;re Public MP le 14 ao&ucirc;t 2023.</span></p>
+<p style=3D"background: white;"><span style=3D"font-family: 'Arial',sans-se=
+rif; color: #1f1f1f;">Dans cette lettre, M. Bain demande un rapport d'&eacu=
+te;tape sur le dossier et fournit ses coordonn&eacute;es, y compris son adr=
+esse e-mail. Il demande &eacute;galement au Minist&egrave;re Public MP de l=
+ui fournir une adresse e-mail afin que toutes les communications puissent c=
+ontinuer &agrave; se faire par voie &eacute;lectronique.</span></p>
+<p style=3D"background: white;"><span style=3D"font-family: 'Arial',sans-se=
+rif; color: #1f1f1f;">Je vous serais reconnaissant de bien vouloir transmet=
+tre cette lettre au Minist&egrave;re Public MP d&egrave;s que possible. Je =
+vous remercie de votre temps et de votre aide.</span></p>
+<p style=3D"margin-bottom: 12.0pt; background: white;"><span style=3D"font-=
+family: 'Arial',sans-serif; color: #1f1f1f;">Sinc&egrave;rement, <br /><br =
+/>Anthony Bain.<br />---<br />Founder<br />M8's World Ltd<br />Oxford<br />=
+OX1<br />UK<br />0044 7907 948 656<br /><a href=3D"mailto:anthony@m8s.world=
+" rel=3D"noreferrer">anthony@m8s.world</a>.<br />---<br />CEO Bain Internat=
+ional Trading &amp; Development SA<br />C/O M8's World Ltd.<br /><a href=3D=
+"mailto:bainzy@bainzy.com" rel=3D"noreferrer">bainzy@bainzy.com</a><br />00=
+44 7907 948 656.<br /><br /></span></p>
+<div id=3D"v1signature">
+<div>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">The infor=
+mation in this email is confidential and solely for the use of the intended=
+ recipient(s).&nbsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">If you re=
+ceive this email in error, please notify the sender and delete the email fr=
+om your system immediately. In such circumstances, you must not make any us=
+e of the email or its contents.</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">Views exp=
+ressed by an individual in this email do not necessarily reflect the views =
+of M8's World Ltd.</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">Computer =
+viruses may be transmitted by email. M8's World Ltd accepts no liability fo=
+r any damage caused by any virus transmitted by this email.&nbsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">E-mail tr=
+ansmission cannot be guaranteed to be secure or error-free.&nbsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">It is pos=
+sible that information may be intercepted, corrupted, lost, destroyed, arri=
+ve late or incomplete, or contain viruses.&nbsp;</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">The sende=
+r does not accept liability for any errors or omissions in the contents of =
+this message, which arise as a result of e-mail transmission.</span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';"><br />M8'=
+s World Ltd wishes you a very nice day!</span></p>
+</div>
+</div>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">&n=
+bsp;</span></p>
+<p id=3D"v1reply-intro"><span style=3D"font-size: 10.0pt; font-family: 'Ver=
+dana',sans-serif;">On 2023-08-16 09:39, Gigon No&eacute;mie wrote:</span></=
+p>
+<blockquote style=3D"border: none; border-left: solid #1010FF 1.5pt; paddin=
+g: 0cm 0cm 0cm 5.0pt; margin-left: 0cm; margin-right: 0cm;">
+<div id=3D"v1replybody1">
+<div>
+<div>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 11.0pt; font-family: '=
+Calibri',sans-serif; color: #1f497d; mso-fareast-language: EN-US;">Monsieur=
+, </span><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-seri=
+f;"></span></p>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 11.0pt; font-family: '=
+Calibri',sans-serif; color: #1f497d; mso-fareast-language: EN-US;">&nbsp;</=
+span><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">=
+</span></p>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 11.0pt; font-family: '=
+Calibri',sans-serif; color: #1f497d; mso-fareast-language: EN-US;">Je vous =
+confirme avoir transmis votre courriel au Minist&egrave;re public. </span><=
+span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span=
+></p>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 11.0pt; font-family: '=
+Calibri',sans-serif; color: #1f497d; mso-fareast-language: EN-US;">&nbsp;</=
+span><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">=
+</span></p>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 11.0pt; font-family: '=
+Calibri',sans-serif; color: #1f497d; mso-fareast-language: EN-US;">Si vous =
+souhaitez &agrave; l'avenir leur transmettre des courriels, je vous laisse =
+vous adresser directement &agrave; eux &agrave; l'adresse&nbsp;: </span><sp=
+an style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"><a href=
+=3D"mailto:mp@fr.ch" rel=3D"noreferrer"><span style=3D"font-size: 10.5pt; f=
+ont-family: 'Arial',sans-serif; color: #428bca; background: white; text-dec=
+oration: none;">mp@fr.ch</span></a></span></p>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Verdana',sans-serif; color: #002060;">&nbsp;</span><span style=3D"font-size=
+: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 11.0pt; font-family: '=
+Calibri',sans-serif; color: #002060;">Avec mes meilleures salutations. </sp=
+an><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></=
+span></p>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 11.0pt; font-family: '=
+Calibri',sans-serif; color: #1f497d; mso-fareast-language: EN-US;">&nbsp;</=
+span><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">=
+</span></p>
+<div>
+<p class=3D"v1v1msonormal" style=3D"punctuation-wrap: simple;"><strong><spa=
+n style=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: navy;=
+">No&eacute;mie Gigon</span></strong><span style=3D"font-size: 10.0pt; font=
+-family: 'Arial',sans-serif; color: navy;">, Secr&eacute;taire</span><span =
+style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1msonormal" style=3D"punctuation-wrap: simple;"><u><span sty=
+le=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: blue;"><a =
+href=3D"mailto:noemie.gigon@fr.ch" rel=3D"noreferrer"><span style=3D"color:=
+ #0563c1;">noemie.gigon@fr.ch</span></a></span></u><span style=3D"font-size=
+: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1msonormal" style=3D"punctuation-wrap: simple;"><span style=
+=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: navy;">&mdas=
+h;<br /><strong><span style=3D"font-family: 'Arial',sans-serif;">Tribunal d=
+e la Gruy&egrave;re</span></strong><br /><strong><span style=3D"font-family=
+: 'Arial',sans-serif;">Bezirksgericht Greyerz</span></strong><br />Rue de l=
+'Europe 10, Case postale, 1630 Bulle<br />T +41 26 305 64 44</span><span st=
+yle=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Arial',sans-serif; color: navy;">&mdash;<br />ETAT DE FRIBOURG<br />STAAT F=
+REIBURG</span><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans=
+-serif;"></span></p>
+</div>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 11.0pt; font-family: '=
+Calibri',sans-serif; color: #1f497d; mso-fareast-language: EN-US;">&nbsp;</=
+span><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">=
+</span></p>
+<div>
+<div style=3D"border: none; border-top: solid #E1E1E1 1.0pt; padding: 3.0pt=
+ 0cm 0cm 0cm;">
+<p class=3D"v1v1msonormal"><strong><span style=3D"font-size: 11.0pt; font-f=
+amily: 'Calibri',sans-serif;">De&nbsp;:</span></strong><span style=3D"font-=
+size: 11.0pt; font-family: 'Calibri',sans-serif;"> 'An idea is only an idea=
+, a product is an idea given life'. &trade; &lt;<a href=3D"mailto:anthony@m=
+8s.world" rel=3D"noreferrer">anthony@m8s.world</a>&gt; <br /><strong><span =
+style=3D"font-family: 'Calibri',sans-serif;">Envoy&eacute;&nbsp;:</span></s=
+trong> lundi, 14 ao&ucirc;t 2023 12:45<br /><strong><span style=3D"font-fam=
+ily: 'Calibri',sans-serif;">&Agrave;&nbsp;:</span></strong> Gigon No&eacute=
+;mie &lt;<a href=3D"mailto:Noemie.Gigon@fr.ch" rel=3D"noreferrer">Noemie.Gi=
+gon@fr.ch</a>&gt;<br /><strong><span style=3D"font-family: 'Calibri',sans-s=
+erif;">Objet&nbsp;:</span></strong> Re: R&eacute;ponse automatique&nbsp;: N=
+um&eacute;ro du dossier: 50 2019 116</span><span style=3D"font-size: 10.0pt=
+; font-family: 'Verdana',sans-serif;"></span></p>
+</div>
+</div>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Verdana',sans-serif;">&nbsp;</span></p>
+<div>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Verdana',sans-serif;">Ch&egrave;re Naomie</span></p>
+</div>
+<div>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Verdana',sans-serif;">&nbsp;</span></p>
+</div>
+<div>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Verdana',sans-serif;">Veuillez confirmer que vous avez transmis cette nouve=
+lle plainte contre l'OFAIL au Minist&egrave;re Public MP<br /><br /><a href=
+=3D"https://www.dropbox.com/t/Kmzzfa3dCXvMitL8" target=3D"_blank" rel=3D"no=
+opener noreferrer">https://www.dropbox.com/t/Kmzzfa3dCXvMitL8</a></span></p>
+</div>
+<div>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Verdana',sans-serif;">&nbsp;</span></p>
+</div>
+<div>
+<p class=3D"v1v1msonormal"><span style=3D"font-size: 10.0pt; font-family: '=
+Verdana',sans-serif;">Merci pour votre aide</span></p>
+</div>
+<div id=3D"v1v1signature">
+<div>
+<p class=3D"v1v1msonormal" style=3D"margin-bottom: 12.0pt;"><span style=3D"=
+font-size: 10.0pt; font-family: 'Courier New';">Anthony Bain<br /><br />---=
+<br />Founder<br />M8's World Ltd<br />Oxford<br />OX1<br />UK<br />0044 79=
+07 948 656<br /><a href=3D"mailto:anthony@m8s.world" rel=3D"noreferrer">ant=
+hony@m8s.world</a>.<br />---<br />CEO Bain International Trading &amp; Deve=
+lopment SA<br />C/O M8's World Ltd.<br /><a href=3D"mailto:bainzy@bainzy.co=
+m" rel=3D"noreferrer">bainzy@bainzy.com</a><br />0044 7907 948 656.</span><=
+span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span=
+></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">The infor=
+mation in this email is confidential and solely for the use of the intended=
+ recipient(s).&nbsp;</span><span style=3D"font-size: 10.0pt; font-family: '=
+Verdana',sans-serif;"></span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">If you re=
+ceive this email in error, please notify the sender and delete the email fr=
+om your system immediately. In such circumstances, you must not make any us=
+e of the email or its contents.</span><span style=3D"font-size: 10.0pt; fon=
+t-family: 'Verdana',sans-serif;"></span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">Views exp=
+ressed by an individual in this email do not necessarily reflect the views =
+of M8's World Ltd.</span><span style=3D"font-size: 10.0pt; font-family: 'Ve=
+rdana',sans-serif;"></span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">Computer =
+viruses may be transmitted by email. M8's World Ltd accepts no liability fo=
+r any damage caused by any virus transmitted by this email.&nbsp;</span><sp=
+an style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span><=
+/p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">E-mail tr=
+ansmission cannot be guaranteed to be secure or error-free.&nbsp;</span><sp=
+an style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span><=
+/p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">It is pos=
+sible that information may be intercepted, corrupted, lost, destroyed, arri=
+ve late or incomplete, or contain viruses.&nbsp;</span><span style=3D"font-=
+size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';">The sende=
+r does not accept liability for any errors or omissions in the contents of =
+this message, which arise as a result of e-mail transmission.</span><span s=
+tyle=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Courier New';"><br />M8'=
+s World Ltd wishes you a very nice day!</span><span style=3D"font-size: 10.=
+0pt; font-family: 'Verdana',sans-serif;"></span></p>
+</div>
+</div>
+<p><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;">&n=
+bsp;</span></p>
+<p id=3D"v1v1reply-intro"><span style=3D"font-size: 10.0pt; font-family: 'V=
+erdana',sans-serif;">On 2023-06-24 10:50, Gigon No&eacute;mie wrote:</span>=
+</p>
+<blockquote style=3D"border: none; border-left: solid #1010FF 1.5pt; paddin=
+g: 0cm 0cm 0cm 5.0pt; margin: 5.0pt 0cm 5.0pt 0cm;">
+<div id=3D"v1v1replybody1">
+<div>
+<div>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif;">Madame, Monsieur,</sp=
+an><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></=
+span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif;">&nbsp;</span><span st=
+yle=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif;">Je vous remercie de v=
+otre envoi. Je suis actuellement absente jusqu'au<strong><span style=3D"fon=
+t-family: 'Arial',sans-serif;"> </span></strong><strong><br /><strong><span=
+ style=3D"font-family: 'Arial',sans-serif;">17 juillet 2023 inclus.</span><=
+/strong></strong></span><span style=3D"font-size: 10.0pt; font-family: 'Ver=
+dana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif;">&nbsp;</span><span st=
+yle=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif;">Votre courriel n'&eac=
+ute;tant pas redirig&eacute;, merci de vous adresser, si n&eacute;cessaire,=
+ au Tribunal de la Gruy&egrave;re, Rue de l'Europe 10, 1630 Bulle, au 026 3=
+05 64 44, ou par mail &agrave; <a href=3D"mailto:TribunalBulle@fr.ch" rel=
+=3D"noreferrer">TribunalBulle@fr.ch</a>.</span><span style=3D"font-size: 10=
+=2E0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif;">&nbsp;</span><span st=
+yle=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif;">Avec mes remerciement=
+s.</span><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-seri=
+f;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 8.5pt; font-family: 'Tahoma',sans-serif;">&nbsp;</span><span st=
+yle=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><strong><span =
+style=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: navy;">=
+No&eacute;mie Gigon</span></strong><span style=3D"font-size: 10.0pt; font-f=
+amily: 'Arial',sans-serif; color: navy;">, Secr&eacute;taire</span><span st=
+yle=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><u><span style=
+=3D"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: blue;"><a hr=
+ef=3D"mailto:noemie.gigon@fr.ch" rel=3D"noreferrer"><span style=3D"color: #=
+0563c1;">noemie.gigon@fr.ch</span></a></span></u><span style=3D"font-size: =
+10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: navy;">&mdash;<=
+br /><strong><span style=3D"font-family: 'Arial',sans-serif;">Tribunal de l=
+a Gruy&egrave;re</span></strong><br /><strong><span style=3D"font-family: '=
+Arial',sans-serif;">Bezirksgericht Greyerz</span></strong><br />Rue de l'Eu=
+rope 10, Case postale, 1630 Bulle<br />T +41 26 305 64 44, F +41 26 305 64 =
+45</span><span style=3D"font-size: 10.0pt; font-family: 'Verdana',sans-seri=
+f;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 10.0pt; font-family: 'Arial',sans-serif; color: navy;">&mdash;<=
+br />ETAT DE FRIBOURG<br />STAAT FREIBURG</span><span style=3D"font-size: 1=
+0.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+<p class=3D"v1v1v1msonormal" style=3D"text-autospace: none;"><span style=3D=
+"font-size: 8.5pt; font-family: 'Tahoma',sans-serif;">&nbsp;</span><span st=
+yle=3D"font-size: 10.0pt; font-family: 'Verdana',sans-serif;"></span></p>
+</div>
+</div>
+</div>
+</blockquote>
+</div>
+</div>
+</div>
+</blockquote>
+</div>
+</div>
+</div>
+</blockquote>
+</body></html>
+
+--=_2bd3c44b9fd5c57ec07a4c5c1db9d707--

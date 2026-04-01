@@ -1,0 +1,8 @@
+flask
+pymupdf
+reportlab
+openpyxl
+python-dateutil
+pdf2image
+olefile
+gunicorn
