@@ -173,10 +173,13 @@ def process_files(upload_dir, output_dir, progress_callback=None):
 
     # 7. Add metadata overlay
     doc_count = len(documents)
+    overlay_warnings = []
     for idx, doc in enumerate(documents):
         report("Adding metadata overlays", idx + 1, doc_count, doc["filename"])
 
         pdf_path = doc["pdf_path"]
+        # Keep original path for text extraction (avoids garbled XObject text)
+        doc["original_pdf_path"] = pdf_path
         basename = os.path.basename(pdf_path)
         overlay_path = os.path.join(final_pdf_dir, f"{doc['p_number']}_{basename}")
 
@@ -184,18 +187,19 @@ def process_files(upload_dir, output_dir, progress_callback=None):
             add_metadata_overlay(pdf_path, doc, overlay_path)
             doc["pdf_path"] = overlay_path
         except Exception as e:
-            # If overlay fails, symlink the original PDF without overlay
-            print(f"Overlay FAILED for {doc['filename']}: {e}")
+            # If overlay fails, copy the original PDF without overlay and warn
+            msg = f"Overlay failed for {doc['p_number']} {doc['filename']}: {e}"
+            print(msg)
+            overlay_warnings.append({"filename": doc["filename"], "p_number": doc["p_number"], "reason": str(e)})
             real_src = os.path.realpath(pdf_path)
             if os.path.exists(overlay_path):
                 os.remove(overlay_path)
-            os.symlink(real_src, overlay_path)
+            shutil.copy2(real_src, overlay_path)
             doc["pdf_path"] = overlay_path
 
         try:
             real_overlay = os.path.realpath(doc["pdf_path"])
-            # Skip re-reading page count for huge files (already set during conversion)
-            if os.path.getsize(real_overlay) < 100 * 1024 * 1024:
+            if os.path.getsize(real_overlay) < 500 * 1024 * 1024:
                 d = fitz.open(real_overlay)
                 doc["page_count"] = len(d)
                 d.close()
@@ -239,12 +243,13 @@ def process_files(upload_dir, output_dir, progress_callback=None):
         report("Extracting text", current, total, filename)
 
     text_path = os.path.join(output_dir, "Text_Extraction.txt")
-    create_text_extraction_file(documents, text_path, progress_callback=text_progress)
+    create_text_extraction_file(documents, text_path, progress_callback=text_progress,
+                                use_original=True)
     output_files["text"] = text_path
 
     report("Complete", 3, 3)
 
-    return documents, duplicates, output_files, failed_files
+    return documents, duplicates, output_files, failed_files, overlay_warnings
 
 
 def generate_outputs(output_dir, progress_callback=None):

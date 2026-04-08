@@ -168,7 +168,7 @@ def process():
 
     def run_pipeline():
         try:
-            documents, duplicates, output_files, failed_files = process_files(
+            documents, duplicates, output_files, failed_files, overlay_warnings = process_files(
                 UPLOAD_DIR, OUTPUT_DIR, progress_callback=update_progress
             )
 
@@ -201,6 +201,7 @@ def process():
                 "documents": doc_list,
                 "duplicates": dup_list,
                 "failed": failed_files,
+                "overlay_warnings": overlay_warnings,
                 "downloads": available_downloads,
                 "status": "done",
                 "total": len(doc_list),

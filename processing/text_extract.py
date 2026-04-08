@@ -77,10 +77,14 @@ def ocr_page(pdf_path, page_num):
         return ""
 
 
-def create_text_extraction_file(documents, output_path, progress_callback=None):
+def create_text_extraction_file(documents, output_path, progress_callback=None,
+                                use_original=False):
     """
     Create a text extraction file containing all extracted text
     organized by P-number and page reference.
+
+    If use_original=True, extracts from the original PDF (before overlay)
+    to avoid garbled text from Form XObjects or rasterized pages.
     """
     total = len(documents)
     lines = []
@@ -92,7 +96,10 @@ def create_text_extraction_file(documents, output_path, progress_callback=None):
         if progress_callback:
             progress_callback(idx + 1, total, doc_meta.get("filename", ""))
 
-        pdf_path = doc_meta.get("pdf_path")
+        if use_original and doc_meta.get("original_pdf_path"):
+            pdf_path = doc_meta.get("original_pdf_path")
+        else:
+            pdf_path = doc_meta.get("pdf_path")
         p_number = doc_meta.get("p_number", "")
         filename = doc_meta.get("filename", "")
         date_str = doc_meta.get("date_str", "not available")
