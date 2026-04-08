@@ -138,12 +138,32 @@ def extract_pdf_metadata(filepath):
 
 
 def extract_doc_metadata(filepath):
-    """Extract metadata from a .doc/.docx file using OLE parsing."""
+    """Extract metadata from a .doc/.docx file."""
     date_obj = None
     author = "not available"
     title = "not available"
 
     ext = os.path.splitext(filepath)[1].lower()
+
+    # Try python-docx for .docx files
+    if ext == ".docx":
+        try:
+            from docx import Document
+            doc = Document(filepath)
+            props = doc.core_properties
+
+            if props.author:
+                author = props.author
+            if props.title:
+                title = props.title
+
+            # Try created date, then modified
+            for dt in (props.created, props.modified):
+                if dt and hasattr(dt, 'year') and dt.year > 1900:
+                    date_obj = dt
+                    break
+        except Exception:
+            pass
 
     # Try OLE parsing for .doc files
     if ext == ".doc":
@@ -204,6 +224,155 @@ def extract_doc_metadata(filepath):
     }
 
 
+def extract_date_from_filename(filename):
+    """
+    Try to extract a date from the filename.
+    Handles patterns like:
+      07.02.16.docx -> 07/02/2016
+      Screenshot 2022-09-05 at 16.26.56.png -> 05/09/2022
+      WhatsApp Image 2025-09-26 at 12.05.17.jpeg -> 26/09/2025
+      28.04.23 Citation.pdf -> 28/04/2023
+      140814 Lettre.pdf -> 14/08/2014
+      150420 Lettre.docx -> 15/04/2020 (YYMMDD)
+    """
+    name = os.path.splitext(filename)[0]
+
+    # Pattern: DD.MM.YY or DD.MM.YYYY at start (with or without space after)
+    m = re.match(r'^(\d{2})[.\-/](\d{2})[.\-/](\d{2,4})', name)
+    if m:
+        d, mo, y = m.group(1), m.group(2), m.group(3)
+        if len(y) == 2:
+            y = "20" + y if int(y) < 50 else "19" + y
+        try:
+            dt = datetime.strptime(f"{d}/{mo}/{y}", "%d/%m/%Y")
+            if 1990 <= dt.year <= 2030:
+                return dt
+        except ValueError:
+            pass
+
+    # Pattern: YYYY-MM-DD anywhere (screenshots, WhatsApp)
+    m = re.search(r'(\d{4})[.\-](\d{2})[.\-](\d{2})', name)
+    if m:
+        y, mo, d = m.group(1), m.group(2), m.group(3)
+        try:
+            dt = datetime.strptime(f"{d}/{mo}/{y}", "%d/%m/%Y")
+            if 1990 <= dt.year <= 2030:
+                return dt
+        except ValueError:
+            pass
+
+    # Pattern: YYMMDD at start (e.g., 140814 = 14/08/2014)
+    m = re.match(r'^(\d{6})\b', name)
+    if m:
+        digits = m.group(1)
+        y2, mo, d = digits[:2], digits[2:4], digits[4:6]
+        y = "20" + y2 if int(y2) < 50 else "19" + y2
+        try:
+            dt = datetime.strptime(f"{d}/{mo}/{y}", "%d/%m/%Y")
+            if 1990 <= dt.year <= 2030:
+                return dt
+        except ValueError:
+            pass
+
+    # Pattern: DD.MM.YY or DD.MM.YYYY anywhere in filename
+    m = re.search(r'(\d{2})[.\-/](\d{2})[.\-/](\d{2,4})', name)
+    if m:
+        d, mo, y = m.group(1), m.group(2), m.group(3)
+        if len(y) == 2:
+            y = "20" + y if int(y) < 50 else "19" + y
+        try:
+            dt = datetime.strptime(f"{d}/{mo}/{y}", "%d/%m/%Y")
+            if 1990 <= dt.year <= 2030:
+                return dt
+        except ValueError:
+            pass
+
+    return None
+
+
+def extract_subject_from_filename(filename):
+    """
+    Extract a meaningful subject/title from the filename.
+    Strips dates, extensions, and common prefixes.
+    """
+    name = os.path.splitext(filename)[0]
+
+    # Remove leading date patterns
+    name = re.sub(r'^\d{2}[.\-/]\d{2}[.\-/]\d{2,4}\s*', '', name)
+    name = re.sub(r'^\d{6}\s*', '', name)
+
+    # Remove Screenshot/WhatsApp prefixes with dates
+    name = re.sub(r'^(Screenshot|WhatsApp Image)\s*\d{4}[.\-]\d{2}[.\-]\d{2}\s*(at\s*\d{2}[.\-]\d{2}[.\-]\d{2})?\s*', '', name, flags=re.IGNORECASE)
+
+    # Remove "copy N" suffixes
+    name = re.sub(r'\s*copy\s*\d*\s*$', '', name, flags=re.IGNORECASE)
+    name = re.sub(r'\s*\(\d+\)\s*$', '', name)
+    name = re.sub(r'_\d+$', '', name)
+
+    # Clean up
+    name = name.strip(' .-_')
+
+    return name if len(name) > 1 else "not available"
+
+
+def extract_sender_from_filename(filename):
+    """
+    Extract sender/source from filename based on known patterns.
+    Many files follow: 'DD.MM.YY Source Description.ext'
+    """
+    name = os.path.splitext(filename)[0]
+
+    # Remove leading date patterns
+    name_no_date = re.sub(r'^\d{2}[.\-/]\d{2}[.\-/]\d{2,4}\s*', '', name)
+    name_no_date = re.sub(r'^\d{6}\s*', '', name_no_date)
+
+    # Known sender patterns from filenames
+    sender_patterns = [
+        (r'^SwissMed\b', 'SwissMed'),
+        (r'^MBP\b', 'MBP Avocats'),
+        (r'^Marsens\b', 'Marsens'),
+        (r'^BCF\b', 'Banque Cantonale de Fribourg'),
+        (r'^TC\b', 'Tribunal Cantonal'),
+        (r'^MP\b', 'Ministère Public'),
+    ]
+
+    for pattern, sender in sender_patterns:
+        if re.match(pattern, name_no_date, re.IGNORECASE):
+            return sender
+
+    return None
+
+
+def extract_sender_from_text(text):
+    """
+    Try to extract sender/recipient from document text content.
+    Looks for common patterns in legal/medical documents.
+    """
+    if not text or len(text) < 10:
+        return None, None
+
+    sender = None
+    recipient = None
+
+    # Look for "From:" / "De:" patterns
+    m = re.search(r'(?:From|De|Von)\s*:\s*(.+?)(?:\n|$)', text, re.IGNORECASE)
+    if m:
+        sender = m.group(1).strip()[:80]
+
+    # Look for "To:" / "À:" patterns
+    m = re.search(r'(?:To|À|An)\s*:\s*(.+?)(?:\n|$)', text, re.IGNORECASE)
+    if m:
+        recipient = m.group(1).strip()[:80]
+
+    # Look for email addresses as sender indicator
+    if not sender:
+        emails = re.findall(r'[\w.+-]+@[\w-]+\.[\w.]+', text[:1000])
+        if emails:
+            sender = emails[0]
+
+    return sender, recipient
+
+
 def extract_metadata(filepath):
     """Extract metadata from any supported file type."""
     ext = os.path.splitext(filepath)[1].lower()
@@ -225,6 +394,44 @@ def extract_metadata(filepath):
             "attachments": [],
             "type": ext.lstrip("."),
         }
+
+    # Fallback: extract date from filename if not found
+    if meta.get("date") is None or meta.get("date_str") == "not available":
+        fn_date = extract_date_from_filename(basename)
+        if fn_date:
+            meta["date"] = fn_date
+            meta["date_str"] = fn_date.strftime("%d/%m/%Y")
+
+    # Fallback: extract sender from filename if not found
+    if not meta.get("sender") or meta.get("sender") == "not available":
+        fn_sender = extract_sender_from_filename(basename)
+        if fn_sender:
+            meta["sender"] = fn_sender
+
+    # Fallback: extract sender/recipient from PDF/DOC text content
+    if ext == ".pdf" and (
+        meta.get("sender") == "not available" or meta.get("recipient") == "not available"
+    ):
+        try:
+            import fitz
+            real_path = os.path.realpath(filepath)
+            if os.path.getsize(real_path) < 100 * 1024 * 1024:  # < 100 MB
+                doc = fitz.open(real_path)
+                text = doc[0].get_text("text")[:2000] if len(doc) > 0 else ""
+                doc.close()
+                text_sender, text_recipient = extract_sender_from_text(text)
+                if text_sender and meta.get("sender") == "not available":
+                    meta["sender"] = text_sender
+                if text_recipient and meta.get("recipient") == "not available":
+                    meta["recipient"] = text_recipient
+        except Exception:
+            pass
+
+    # Fallback: extract subject from filename if not found
+    if not meta.get("subject") or meta.get("subject") == "not available":
+        fn_subject = extract_subject_from_filename(basename)
+        if fn_subject and fn_subject != "not available":
+            meta["subject"] = fn_subject
 
     meta["filename"] = basename
     return meta

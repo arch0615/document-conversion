@@ -4,10 +4,23 @@ import os
 import subprocess
 import fitz  # PyMuPDF
 
+# Skip text extraction for files larger than this (avoids memory/time issues)
+MAX_EXTRACT_SIZE = 100 * 1024 * 1024  # 100 MB
+
 
 def extract_text_from_pdf(pdf_path):
     """Extract text from a PDF. Falls back to OCR if no text found."""
-    doc = fitz.open(pdf_path)
+    real_path = os.path.realpath(pdf_path)
+
+    # Skip huge files
+    if os.path.getsize(real_path) > MAX_EXTRACT_SIZE:
+        return ["[File too large for text extraction]"]
+
+    try:
+        doc = fitz.open(real_path)
+    except Exception:
+        return ["[Could not open file]"]
+
     pages_text = []
 
     for page_num in range(len(doc)):
@@ -16,7 +29,7 @@ def extract_text_from_pdf(pdf_path):
 
         # If no text extracted, try OCR via tesseract
         if not text or len(text) < 10:
-            text = ocr_page(pdf_path, page_num)
+            text = ocr_page(real_path, page_num)
 
         if not text:
             text = "[not readable]"
@@ -37,7 +50,8 @@ def ocr_page(pdf_path, page_num):
             pdf_path,
             first_page=page_num + 1,
             last_page=page_num + 1,
-            dpi=300
+            dpi=200,
+            timeout=60
         )
 
         if not images:
@@ -63,29 +77,21 @@ def ocr_page(pdf_path, page_num):
         return ""
 
 
-def create_text_extraction_file(documents, output_path):
+def create_text_extraction_file(documents, output_path, progress_callback=None):
     """
     Create a text extraction file containing all extracted text
     organized by P-number and page reference.
-
-    Format:
-        ═══════════════════════════════════════
-        P0001 | 132.pdf | Date: 23/10/2013
-        Pages 1-1 in Master PDF
-        ═══════════════════════════════════════
-
-        --- Page 1 (Master PDF page 1) ---
-        [extracted text here]
-
-        --- Page 2 (Master PDF page 2) ---
-        [extracted text here]
     """
+    total = len(documents)
     lines = []
     lines.append("FULL TEXT EXTRACTION")
     lines.append("=" * 60)
     lines.append("")
 
-    for doc_meta in documents:
+    for idx, doc_meta in enumerate(documents):
+        if progress_callback:
+            progress_callback(idx + 1, total, doc_meta.get("filename", ""))
+
         pdf_path = doc_meta.get("pdf_path")
         p_number = doc_meta.get("p_number", "")
         filename = doc_meta.get("filename", "")
@@ -99,7 +105,7 @@ def create_text_extraction_file(documents, output_path):
         lines.append("=" * 60)
         lines.append("")
 
-        if not pdf_path or not os.path.exists(pdf_path):
+        if not pdf_path or not os.path.exists(os.path.realpath(pdf_path)):
             lines.append("[File not available for text extraction]")
             lines.append("")
             continue

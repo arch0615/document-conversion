@@ -1,0 +1,12 @@
+Hi, how are you today, Im just looking at the master pdf, the metadata required is not in the header, the to and from is missing on most and so is the languahe, which must be on the docs (FR or ENG or GER. Im seeing quite a few pages that are just one page that have pages missing, but make up a P number
+I tried turning this page but all docs in the pdf turned
+Screenshot 2026-04-07 at 07.15.33.png
+
+I am finding more and more pages like this, pages from the middle of a doc given its own P number, this is the middle of a doc, it should not be on its own
+Screenshot 2026-04-07 at 07.30.50.png
+
+none of the docs have page numbers on them
+You only ask for very little data, unlike before, I am unfamiliar with that date format. In here, like before we hade P number, date, page range, to, from, subject, and language, you changed that???
+Screenshot 2026-04-07 at 08.21.24.png
+
+I am getting really stressed, time is moving on but we are not 🙁

@@ -13,6 +13,7 @@ from .overlay import add_metadata_overlay
 from .master_pdf import create_master_pdf
 from .index_file import create_index_excel
 from .text_extract import create_text_extraction_file
+from .ai_extract import extract_metadata_with_ai, ocr_page
 
 
 def process_files(upload_dir, output_dir, progress_callback=None):
@@ -46,8 +47,10 @@ def process_files(upload_dir, output_dir, progress_callback=None):
         return [], [], {}
 
     # 2. Remove duplicates
-    report("Removing duplicates", 0, total_files)
-    unique_files, duplicates = find_duplicates(all_files)
+    def dedup_progress(current, total, filename):
+        report("Removing duplicates", current, total, filename)
+
+    unique_files, duplicates = find_duplicates(all_files, progress_callback=dedup_progress)
     report("Removing duplicates", total_files, total_files)
 
     # 3 & 4. Extract metadata and convert to PDF
@@ -90,15 +93,17 @@ def process_files(upload_dir, output_dir, progress_callback=None):
             failed_files.append({"filename": fname, "reason": "Conversion produced no output"})
             continue
 
-        # Remove blank pages
+        # Remove blank pages (skip for large files to avoid memory issues)
+        real_pdf = os.path.realpath(pdf_path)
         try:
-            remove_blank_pages(pdf_path)
+            if os.path.getsize(real_pdf) < 100 * 1024 * 1024:  # < 500 MB
+                remove_blank_pages(real_pdf)
         except Exception:
             pass
 
         # Validate the PDF is readable
         try:
-            doc = fitz.open(pdf_path)
+            doc = fitz.open(real_pdf)
             page_count = len(doc)
             if page_count == 0:
                 doc.close()
@@ -114,7 +119,40 @@ def process_files(upload_dir, output_dir, progress_callback=None):
         meta["original_path"] = filepath
         documents.append(meta)
 
-    # 5. Sort by date
+    # 5. AI metadata extraction for documents missing sender/recipient
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if api_key:
+        missing = [d for d in documents if
+                   d.get("sender") == "not available" or
+                   d.get("recipient") == "not available"]
+        if missing:
+            for idx, doc in enumerate(missing):
+                report("AI metadata extraction", idx + 1, len(missing), doc["filename"])
+
+                # Get text from first page (or use filename for large files)
+                pdf_path = doc.get("pdf_path", "")
+                text = ""
+                if pdf_path:
+                    text = ocr_page(pdf_path, page_num=0)
+
+                if not text or len(text.strip()) < 10:
+                    text = f"(No text extracted. Filename only: {doc['filename']})"
+
+                result = extract_metadata_with_ai(text, doc["filename"], api_key)
+                if result:
+                    for field in ["sender", "recipient", "subject"]:
+                        val = result.get(field, "not available")
+                        if val and val != "not available":
+                            if doc.get(field) == "not available":
+                                doc[field] = val
+                    # Update date if AI found one and we don't have one
+                    if result.get("language"):
+                        doc["language"] = result["language"].upper()[:2]
+                    ai_date = result.get("date", "not available")
+                    if ai_date and ai_date != "not available" and doc.get("date_str") == "not available":
+                        doc["date_str"] = ai_date
+
+    # 6. Sort by date
     report("Sorting by date", 0, 1)
     for doc in documents:
         if doc["date"] is not None and doc["date"].tzinfo is not None:
@@ -146,16 +184,21 @@ def process_files(upload_dir, output_dir, progress_callback=None):
             add_metadata_overlay(pdf_path, doc, overlay_path)
             doc["pdf_path"] = overlay_path
         except Exception as e:
-            # If overlay fails, use the original PDF without overlay
+            # If overlay fails, symlink the original PDF without overlay
             print(f"Overlay FAILED for {doc['filename']}: {e}")
-            import shutil as _shutil
-            _shutil.copy2(pdf_path, overlay_path)
+            real_src = os.path.realpath(pdf_path)
+            if os.path.exists(overlay_path):
+                os.remove(overlay_path)
+            os.symlink(real_src, overlay_path)
             doc["pdf_path"] = overlay_path
 
         try:
-            d = fitz.open(doc["pdf_path"])
-            doc["page_count"] = len(d)
-            d.close()
+            real_overlay = os.path.realpath(doc["pdf_path"])
+            # Skip re-reading page count for huge files (already set during conversion)
+            if os.path.getsize(real_overlay) < 100 * 1024 * 1024:
+                d = fitz.open(real_overlay)
+                doc["page_count"] = len(d)
+                d.close()
         except Exception:
             pass
 
@@ -177,17 +220,26 @@ def process_files(upload_dir, output_dir, progress_callback=None):
 
     report("Creating Master PDF", 0, 3)
     master_pdf_path = os.path.join(output_dir, "Master_Bundle.pdf")
-    create_master_pdf(documents, master_pdf_path)
-    output_files["master_pdf"] = master_pdf_path
+    result = create_master_pdf(documents, master_pdf_path)
+
+    if isinstance(result, list):
+        # Multiple volumes created
+        for vol in result:
+            key = f"master_pdf_{vol['volume']}" if vol["volume"] > 1 else "master_pdf"
+            output_files[key] = vol["path"]
+    else:
+        output_files["master_pdf"] = master_pdf_path
 
     report("Creating Index file", 1, 3)
     index_path = os.path.join(output_dir, "P_Number_Index.xlsx")
     create_index_excel(documents, index_path)
     output_files["index"] = index_path
 
-    report("Extracting text", 2, 3)
+    def text_progress(current, total, filename):
+        report("Extracting text", current, total, filename)
+
     text_path = os.path.join(output_dir, "Text_Extraction.txt")
-    create_text_extraction_file(documents, text_path)
+    create_text_extraction_file(documents, text_path, progress_callback=text_progress)
     output_files["text"] = text_path
 
     report("Complete", 3, 3)
@@ -279,9 +331,11 @@ def generate_outputs(output_dir, progress_callback=None):
     create_index_excel(documents, index_path)
     output_files["index"] = index_path
 
-    report("Extracting text", 2, 3)
+    def text_progress_gen(current, total, filename):
+        report("Extracting text", current, total, filename)
+
     text_path = os.path.join(output_dir, "Text_Extraction.txt")
-    create_text_extraction_file(documents, text_path)
+    create_text_extraction_file(documents, text_path, progress_callback=text_progress_gen)
     output_files["text"] = text_path
 
     report("Complete", 3, 3)

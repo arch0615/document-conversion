@@ -124,18 +124,92 @@ def eml_to_pdf(filepath, output_dir):
             charset = msg.get_content_charset() or "utf-8"
             body_text = payload.decode(charset, errors="replace")
 
-    # Prefer plain text; fall back to noting HTML exists
-    display_body = body_text.strip() if body_text.strip() else "(HTML content - see original)"
-
-    # Build email content
-    content = f"From: {sender}\nTo: {recipient}\nDate: {date}\nSubject: {subject}\n\n{display_body}"
-
-    # Create email body PDF with proper multi-page handling
+    # Create email body PDF — prefer HTML rendering for original look
     email_pdf_path = os.path.join(output_dir, f"{basename}_email.pdf")
-    doc = fitz.open()
-    text_to_pdf_pages(doc, content)
-    doc.save(email_pdf_path)
-    doc.close()
+
+    rendered = False
+
+    # Try HTML rendering first (preserves original email formatting)
+    if html_body.strip():
+        try:
+            # Inject email headers at top of HTML
+            header_html = f"""
+            <div style="font-family: Arial, sans-serif; padding: 12px 16px; margin-bottom: 12px;
+                        background: #f5f5f5; border-left: 4px solid #4a90d9; font-size: 13px; line-height: 1.6;">
+                <div><strong>From:</strong> {sender}</div>
+                <div><strong>To:</strong> {recipient}</div>
+                <div><strong>Date:</strong> {date}</div>
+                <div><strong>Subject:</strong> {subject}</div>
+            </div>
+            """
+
+            # Wrap HTML body with headers
+            if "<body" in html_body.lower():
+                import re as _re
+                full_html = _re.sub(
+                    r'(<body[^>]*>)',
+                    r'\1' + header_html,
+                    html_body,
+                    count=1,
+                    flags=_re.IGNORECASE
+                )
+            else:
+                full_html = f"<html><body>{header_html}{html_body}</body></html>"
+
+            # Add base styling
+            style_tag = '<style>body { font-family: Arial, sans-serif; font-size: 14px; margin: 20px; }</style>'
+            if '<head>' in full_html.lower():
+                full_html = full_html.replace('</head>', style_tag + '</head>', 1)
+            else:
+                full_html = style_tag + full_html
+
+            from weasyprint import HTML
+            HTML(string=full_html).write_pdf(email_pdf_path)
+
+            if os.path.exists(email_pdf_path) and os.path.getsize(email_pdf_path) > 0:
+                rendered = True
+        except Exception:
+            rendered = False
+
+    # Fallback: styled plain text
+    if not rendered:
+        body = body_text.strip() if body_text.strip() else "(no text content)"
+
+        styled_html = f"""
+        <html><head>
+        <style>
+            body {{ font-family: Arial, sans-serif; font-size: 13px; margin: 24px; color: #222; }}
+            .header {{ padding: 12px 16px; margin-bottom: 16px; background: #f0f4f8;
+                       border-left: 4px solid #4a90d9; line-height: 1.6; }}
+            .header strong {{ color: #555; }}
+            .body {{ white-space: pre-wrap; line-height: 1.5; font-size: 13px; }}
+        </style>
+        </head><body>
+        <div class="header">
+            <div><strong>From:</strong> {sender}</div>
+            <div><strong>To:</strong> {recipient}</div>
+            <div><strong>Date:</strong> {date}</div>
+            <div><strong>Subject:</strong> {subject}</div>
+        </div>
+        <div class="body">{body}</div>
+        </body></html>
+        """
+
+        try:
+            from weasyprint import HTML
+            HTML(string=styled_html).write_pdf(email_pdf_path)
+            rendered = True
+        except Exception:
+            pass
+
+    # Final fallback: plain text pages
+    if not rendered:
+        content = f"From: {sender}\nTo: {recipient}\nDate: {date}\nSubject: {subject}\n\n{body_text.strip()}"
+        doc = fitz.open()
+        text_to_pdf_pages(doc, content)
+        doc.save(email_pdf_path)
+        doc.close()
+
     pdf_paths.append(email_pdf_path)
 
     # Extract and convert attachments
@@ -263,7 +337,7 @@ def remove_blank_pages(pdf_path):
         images = page.get_images()
         drawings = page.get_drawings()
 
-        if len(text) < 3 and len(images) == 0 and len(drawings) < 3:
+        if len(text) < 5 and len(images) == 0 and len(drawings) < 5:
             blank_indices.append(i)
 
     # Don't remove ALL pages — keep at least one
@@ -276,9 +350,12 @@ def remove_blank_pages(pdf_path):
         doc.delete_page(i)
 
     if blank_indices:
-        doc.save(pdf_path, incremental=False, deflate=True)
-
-    doc.close()
+        tmp_path = pdf_path + ".tmp"
+        doc.save(tmp_path)
+        doc.close()
+        os.replace(tmp_path, pdf_path)
+    else:
+        doc.close()
 
 
 def convert_to_pdf(filepath, output_dir):
@@ -289,8 +366,10 @@ def convert_to_pdf(filepath, output_dir):
         basename = os.path.basename(filepath)
         dest = os.path.join(output_dir, basename)
         if os.path.abspath(filepath) != os.path.abspath(dest):
-            import shutil
-            shutil.copy2(filepath, dest)
+            # Symlink instead of copy to avoid duplicating multi-GB files
+            if os.path.exists(dest):
+                os.remove(dest)
+            os.symlink(os.path.abspath(filepath), dest)
             return dest
         return filepath
 

@@ -244,7 +244,7 @@
         .view { display: none; }
         .view.active { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden; }
 
-        #view-upload.active { overflow-y: auto; }
+        #view-upload.active { overflow: hidden; }
 
         /* ─── Upload Section ─── */
         .card {
@@ -440,6 +440,8 @@
         .file-type-icon.pdf { background: #ef4444; }
         .file-type-icon.doc { background: #2563eb; }
         .file-type-icon.img { background: #10b981; }
+        .file-type-icon.rtf, .file-type-icon.odt, .file-type-icon.odg { background: #6366f1; }
+        .file-type-icon.txt { background: #6b7280; }
         .file-type-icon.other { background: var(--gray-400); }
 
         .file-meta {
@@ -772,7 +774,11 @@
 
         .type-tag.eml { background: #dbeafe; color: #1e40af; }
         .type-tag.pdf { background: #fee2e2; color: #b91c1c; }
-        .type-tag.doc { background: #dbeafe; color: #1e40af; }
+        .type-tag.doc, .type-tag.docx { background: #dbeafe; color: #1e40af; }
+        .type-tag.jpg, .type-tag.jpeg, .type-tag.png, .type-tag.gif, .type-tag.bmp, .type-tag.tiff { background: #d1fae5; color: #065f46; }
+        .type-tag.rtf, .type-tag.odt, .type-tag.odg { background: #e0e7ff; color: #3730a3; }
+        .type-tag.txt { background: #f3f4f6; color: #374151; }
+        .type-tag.xlsx { background: #d1fae5; color: #065f46; }
 
         .sender-cell, .recipient-cell, .subject-cell {
             max-width: 180px;
@@ -850,9 +856,10 @@
             background: white;
             border: 1px solid var(--gray-200);
             border-radius: var(--radius);
-            padding: 16px 20px;
-            margin-bottom: 20px;
+            padding: 10px 16px;
+            margin-bottom: 10px;
             box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
         }
 
         .generate-bar .gen-info {
@@ -870,6 +877,56 @@
         .generate-bar .gen-info p {
             font-size: 12px;
             color: var(--gray-500);
+        }
+
+        .btn-ai {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 2px 4px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-ai:hover {
+            background: linear-gradient(135deg, #6d28d9, #5b21b6);
+            box-shadow: 0 4px 8px rgba(124, 58, 237, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-ai:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-ai svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .ai-key-input {
+            padding: 8px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            width: 280px;
+            outline: none;
+        }
+
+        .ai-key-input:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
         }
 
         .btn-generate {
@@ -909,11 +966,15 @@
 
         /* ─── Download Cards ─── */
         .downloads-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             flex-shrink: 0;
+        }
+
+        .downloads-section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 8px;
         }
 
         .download-card {
@@ -1060,6 +1121,29 @@
         .modal-close:hover {
             background: var(--danger-light);
             color: var(--danger);
+        }
+
+        .modal-meta {
+            display: grid;
+            grid-template-columns: auto 1fr auto 1fr;
+            gap: 4px 12px;
+            padding: 10px 20px;
+            background: #edf2fb;
+            border-bottom: 1px solid #c9d6e8;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .modal-meta .meta-label {
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .modal-meta .meta-value {
+            color: var(--gray-800);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .modal-body {
@@ -1236,7 +1320,7 @@
         </div>
 
         <div class="nav-section">Processing</div>
-        <div class="nav-item" onclick="processFiles()" id="nav-process">
+        <div class="nav-item disabled" id="nav-process" style="pointer-events: none; opacity: 0.4;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
             Process All
         </div>
@@ -1288,7 +1372,7 @@
             <!-- ═══ Upload View ═══ -->
             <div class="view active" id="view-upload">
                 <!-- Drop Zone Card -->
-                <div class="card">
+                <div class="card" style="flex-shrink:0">
                     <div class="card-body">
                         <div class="drop-zone" id="dropZone">
                             <div class="drop-zone-icon">
@@ -1318,13 +1402,53 @@
                 </div>
 
                 <!-- Uploaded Files Card -->
-                <div class="card" id="uploadedSection" style="display:none">
+                <div class="card" id="uploadedSection" style="display:none; flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden;">
                     <div class="card-header">
                         <h3>Uploaded Files</h3>
-                        <span style="font-size:12px; color:var(--gray-400)" id="fileCount">0 files</span>
+                        <div style="display:flex; align-items:center; gap:12px">
+                            <input type="text" id="uploadSearch" placeholder="Search files..." oninput="uploadFilterAndPaginate()" style="padding:7px 12px; border:1px solid var(--gray-300); border-radius:6px; font-size:13px; font-family:inherit; width:200px; outline:none;">
+                            <select id="uploadTypeFilter" onchange="uploadFilterAndPaginate()" style="padding:7px 10px; border:1px solid var(--gray-300); border-radius:6px; font-size:13px; font-family:inherit; outline:none; color:var(--gray-600);">
+                                <option value="">All types</option>
+                            </select>
+                            <span style="font-size:12px; color:var(--gray-400)" id="fileCount">0 files</span>
+                        </div>
                     </div>
-                    <div class="card-body">
-                        <div class="files-grid" id="uploadedFiles"></div>
+                    <!-- Upload Selection Bar -->
+                    <div class="selection-bar" id="uploadSelBar">
+                        <strong id="uploadSelCount">0</strong> file(s) selected
+                        <button class="sel-btn" onclick="uploadSelectAllVisible()">Select All</button>
+                        <button class="sel-btn" onclick="uploadClearSelection()">Clear</button>
+                        <button class="sel-btn" style="border-color:var(--danger); color:var(--danger);" onclick="uploadDeleteSelected()">Delete Selected</button>
+                    </div>
+                    <div class="table-wrapper" style="flex:1; min-height:0; overflow:auto;">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:36px"><input type="checkbox" class="row-checkbox" id="uploadSelectAllCb" onchange="uploadToggleSelectAll(this)"></th>
+                                    <th>Type</th>
+                                    <th>Filename</th>
+                                    <th style="text-align:right">Size</th>
+                                    <th style="width:50px"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="uploadFilesBody"></tbody>
+                        </table>
+                    </div>
+                    <!-- Upload Pagination -->
+                    <div class="pagination-bar" id="uploadPaginationBar">
+                        <div class="page-info" id="uploadPageInfo">Showing 0-0 of 0</div>
+                        <div style="display:flex; align-items:center; gap:12px">
+                            <div class="pagination-controls" id="uploadPageControls"></div>
+                            <label style="font-size:12px; color:var(--gray-500)">
+                                Per page
+                                <select class="page-size-select" id="uploadPageSizeSelect" onchange="uploadChangePageSize()">
+                                    <option value="50">50</option>
+                                    <option value="100" selected>100</option>
+                                    <option value="250">250</option>
+                                    <option value="0">All</option>
+                                </select>
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1337,11 +1461,8 @@
                     <div id="duplicatesText"></div>
                 </div>
 
-                <!-- Failed Files Banner -->
-                <div class="banner error-banner" id="failedBox">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                    <div id="failedText"></div>
-                </div>
+                <!-- Failed Files Banner (hidden) -->
+                <div class="banner error-banner" id="failedBox" style="display:none!important"></div>
 
                 <!-- Generate Outputs Bar -->
                 <div class="generate-bar" id="generateBar" style="display:none">
@@ -1355,38 +1476,28 @@
                     </button>
                 </div>
 
-                <!-- Download Cards -->
-                <div class="downloads-grid" id="downloadsGrid" style="display:none">
-                    <a class="download-card disabled" id="dl-master" href="/download/master_pdf">
-                        <div class="dl-icon pdf-icon">
-                            <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9,15 12,12 15,15"/></svg>
-                        </div>
-                        <div class="dl-info">
-                            <h4>Master PDF</h4>
-                            <p>All documents combined in date order</p>
-                            <div class="dl-size" id="dl-master-size">--</div>
-                        </div>
-                    </a>
-                    <a class="download-card disabled" id="dl-index" href="/download/index">
-                        <div class="dl-icon excel-icon">
-                            <svg viewBox="0 0 24 24" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
-                        </div>
-                        <div class="dl-info">
-                            <h4>P-Number Index</h4>
-                            <p>Excel file with P-numbers, dates & page ranges</p>
-                            <div class="dl-size" id="dl-index-size">--</div>
-                        </div>
-                    </a>
-                    <a class="download-card disabled" id="dl-text" href="/download/text">
-                        <div class="dl-icon text-icon">
-                            <svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
-                        </div>
-                        <div class="dl-info">
-                            <h4>Text Extraction</h4>
-                            <p>Full extracted text with P-number references</p>
-                            <div class="dl-size" id="dl-text-size">--</div>
-                        </div>
-                    </a>
+                <!-- AI Extract Bar -->
+                <div class="generate-bar" id="aiExtractBar" style="display:none">
+                    <div class="gen-info">
+                        <h4>AI Metadata Extraction</h4>
+                        <p>Use Claude AI to extract sender, recipient, and subject from documents where metadata is missing</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <input type="password" class="ai-key-input" id="aiApiKey" placeholder="Anthropic API Key (sk-ant-...)" />
+                        <button class="btn-ai" id="btnAiExtract" onclick="runAiExtract()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 014 4v1h2a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h2V6a4 4 0 014-4z"/><circle cx="12" cy="14" r="2"/><path d="M12 16v2"/></svg>
+                            AI Extract
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Download Cards — collapsible -->
+                <div id="downloadsGrid" style="display:none; flex-shrink:0;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                        <div class="downloads-section-title" style="margin:0;">Downloads</div>
+                        <button onclick="toggleDownloads()" id="dlToggleBtn" class="btn btn-sm btn-outline" style="font-size:11px; padding:3px 10px;">Hide</button>
+                    </div>
+                    <div id="downloadsContent" style="flex-shrink:0;"></div>
                 </div>
 
                 <!-- Results Table Card -->
@@ -1489,6 +1600,12 @@
                 <h3 id="previewFilename"></h3>
             </div>
             <button class="modal-close" onclick="closePreview()">&times;</button>
+        </div>
+        <div class="modal-meta" id="previewMeta">
+            <span class="meta-label">From:</span><span class="meta-value" id="previewFrom">—</span>
+            <span class="meta-label">Date:</span><span class="meta-value" id="previewDate">—</span>
+            <span class="meta-label">To:</span><span class="meta-value" id="previewTo">—</span>
+            <span class="meta-label">Subject:</span><span class="meta-value" id="previewSubject">—</span>
         </div>
         <div class="modal-body" id="previewBody">
             <div class="loading-spinner">
@@ -1594,47 +1711,180 @@
         xhr.send(formData);
     }
 
-    // ─── File List ───
+    // ─── Upload File List ───
+    let allUploadFiles = [];
+    let filteredUploadFiles = [];
+    let uploadSelectedSet = new Set();
+    let uploadCurrentPage = 1;
+    let uploadPageSize = 100;
+
     function refreshFileList() {
         fetch('/files')
             .then(r => r.json())
             .then(data => {
-                const container = document.getElementById('uploadedFiles');
-                const section = document.getElementById('uploadedSection');
-                const count = document.getElementById('fileCount');
-
+                allUploadFiles = data.files || [];
                 document.getElementById('stat-uploaded').textContent = data.count;
 
                 if (data.count === 0) {
-                    section.style.display = 'none';
+                    document.getElementById('uploadedSection').style.display = 'none';
                     document.getElementById('btnProcess').disabled = true;
                     document.getElementById('btnClear').disabled = true;
                     return;
                 }
 
-                section.style.display = 'block';
+                document.getElementById('uploadedSection').style.display = 'flex';
                 document.getElementById('btnProcess').disabled = false;
                 document.getElementById('btnClear').disabled = false;
-                count.textContent = data.count + ' files';
 
-                container.innerHTML = data.files.map(f => {
-                    const cls = iconClass(f.type);
-                    return `<div class="file-item">
-                        <div class="file-type-icon ${cls}">${f.type}</div>
-                        <div class="file-meta">
-                            <div class="fname" title="${f.name}">${f.name}</div>
-                            <div class="fsize">${fmtSize(f.size)}</div>
-                        </div>
-                        <button class="file-del" onclick="deleteFile('${f.name}')" title="Remove">&times;</button>
-                    </div>`;
-                }).join('');
+                // Build type filter options
+                const types = [...new Set(allUploadFiles.map(f => f.type))].sort();
+                const sel = document.getElementById('uploadTypeFilter');
+                const curVal = sel.value;
+                sel.innerHTML = '<option value="">All types</option>' +
+                    types.map(t => `<option value="${t}">${t} (${allUploadFiles.filter(f=>f.type===t).length})</option>`).join('');
+                sel.value = curVal;
+
+                uploadCurrentPage = 1;
+                uploadFilterAndPaginate();
             });
+    }
+
+    function uploadFilterAndPaginate() {
+        const query = document.getElementById('uploadSearch').value.toLowerCase();
+        const typeFilter = document.getElementById('uploadTypeFilter').value;
+
+        filteredUploadFiles = allUploadFiles.filter(f => {
+            const matchSearch = !query || f.name.toLowerCase().includes(query);
+            const matchType = !typeFilter || f.type === typeFilter;
+            return matchSearch && matchType;
+        });
+
+        const total = filteredUploadFiles.length;
+        const effectiveSize = uploadPageSize === 0 ? total : uploadPageSize;
+        const totalPgs = Math.max(1, Math.ceil(total / effectiveSize));
+        if (uploadCurrentPage > totalPgs) uploadCurrentPage = totalPgs;
+
+        const start = (uploadCurrentPage - 1) * effectiveSize;
+        const end = uploadPageSize === 0 ? total : Math.min(start + effectiveSize, total);
+        const pageDocs = filteredUploadFiles.slice(start, end);
+
+        document.getElementById('fileCount').textContent = total + ' files';
+        document.getElementById('uploadPageInfo').innerHTML =
+            `Showing <strong>${total > 0 ? start + 1 : 0}-${end}</strong> of <strong>${total}</strong>`;
+
+        // Render table rows
+        const body = document.getElementById('uploadFilesBody');
+        body.innerHTML = pageDocs.map(f => {
+            const cls = iconClass(f.type);
+            const checked = uploadSelectedSet.has(f.name) ? 'checked' : '';
+            const selClass = uploadSelectedSet.has(f.name) ? 'selected' : '';
+            return `<tr class="${selClass}" data-name="${f.name}">
+                <td><input type="checkbox" class="row-checkbox" ${checked} onchange="uploadToggleRow('${f.name}', this)"></td>
+                <td><span class="type-tag ${cls.toLowerCase()}">${f.type}</span></td>
+                <td class="fname" title="${f.name}">${f.name}</td>
+                <td style="text-align:right; color:var(--gray-500); white-space:nowrap">${fmtSize(f.size)}</td>
+                <td><button class="file-del" onclick="deleteFile('${f.name}')" title="Remove">&times;</button></td>
+            </tr>`;
+        }).join('');
+
+        // Pagination controls
+        uploadRenderPagination(totalPgs);
+        uploadUpdateSelBar();
+    }
+
+    function uploadRenderPagination(totalPgs) {
+        const ctrl = document.getElementById('uploadPageControls');
+        if (totalPgs <= 1) { ctrl.innerHTML = ''; return; }
+
+        let html = `<button onclick="uploadGoPage(${uploadCurrentPage - 1})" ${uploadCurrentPage === 1 ? 'disabled' : ''}>&lsaquo;</button>`;
+        const maxBtns = 7;
+        let startP = Math.max(1, uploadCurrentPage - Math.floor(maxBtns / 2));
+        let endP = Math.min(totalPgs, startP + maxBtns - 1);
+        if (endP - startP < maxBtns - 1) startP = Math.max(1, endP - maxBtns + 1);
+
+        if (startP > 1) {
+            html += `<button onclick="uploadGoPage(1)">1</button>`;
+            if (startP > 2) html += `<button disabled>...</button>`;
+        }
+        for (let i = startP; i <= endP; i++) {
+            html += `<button onclick="uploadGoPage(${i})" class="${i === uploadCurrentPage ? 'active' : ''}">${i}</button>`;
+        }
+        if (endP < totalPgs) {
+            if (endP < totalPgs - 1) html += `<button disabled>...</button>`;
+            html += `<button onclick="uploadGoPage(${totalPgs})">${totalPgs}</button>`;
+        }
+        html += `<button onclick="uploadGoPage(${uploadCurrentPage + 1})" ${uploadCurrentPage === totalPgs ? 'disabled' : ''}>&rsaquo;</button>`;
+        ctrl.innerHTML = html;
+    }
+
+    function uploadGoPage(p) { uploadCurrentPage = p; uploadFilterAndPaginate(); }
+    function uploadChangePageSize() {
+        uploadPageSize = parseInt(document.getElementById('uploadPageSizeSelect').value);
+        uploadCurrentPage = 1;
+        uploadFilterAndPaginate();
+    }
+
+    // ─── Upload Selection ───
+    function uploadToggleRow(name, cb) {
+        if (cb.checked) { uploadSelectedSet.add(name); cb.closest('tr').classList.add('selected'); }
+        else { uploadSelectedSet.delete(name); cb.closest('tr').classList.remove('selected'); }
+        uploadUpdateSelBar();
+    }
+
+    function uploadToggleSelectAll(cb) {
+        document.querySelectorAll('#uploadFilesBody tr').forEach(row => {
+            const name = row.dataset.name;
+            const rowCb = row.querySelector('.row-checkbox');
+            if (cb.checked) { uploadSelectedSet.add(name); rowCb.checked = true; row.classList.add('selected'); }
+            else { uploadSelectedSet.delete(name); rowCb.checked = false; row.classList.remove('selected'); }
+        });
+        uploadUpdateSelBar();
+    }
+
+    function uploadSelectAllVisible() {
+        filteredUploadFiles.forEach(f => uploadSelectedSet.add(f.name));
+        document.getElementById('uploadSelectAllCb').checked = true;
+        uploadFilterAndPaginate();
+    }
+
+    function uploadClearSelection() {
+        uploadSelectedSet.clear();
+        document.getElementById('uploadSelectAllCb').checked = false;
+        uploadFilterAndPaginate();
+    }
+
+    function uploadUpdateSelBar() {
+        const bar = document.getElementById('uploadSelBar');
+        const count = uploadSelectedSet.size;
+        if (count > 0) { bar.classList.add('show'); document.getElementById('uploadSelCount').textContent = count; }
+        else { bar.classList.remove('show'); }
+    }
+
+    function uploadDeleteSelected() {
+        const count = uploadSelectedSet.size;
+        if (!confirm(`Delete ${count} selected file(s)?`)) return;
+
+        fetch('/delete-bulk', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ files: [...uploadSelectedSet] })
+        })
+        .then(r => r.json())
+        .then(data => {
+            showToast('success', `Deleted ${data.count} file(s)`);
+            uploadSelectedSet.clear();
+            document.getElementById('uploadSelectAllCb').checked = false;
+            refreshFileList();
+        });
     }
 
     function deleteFile(name) {
         fetch('/delete/' + encodeURIComponent(name), { method: 'DELETE' })
             .then(r => r.json())
-            .then(() => refreshFileList());
+            .then(() => {
+                uploadSelectedSet.delete(name);
+                refreshFileList();
+            });
     }
 
     function clearAll() {
@@ -1649,6 +1899,7 @@
                 document.getElementById('failedBox').classList.remove('show');
                 document.getElementById('downloadsGrid').style.display = 'none';
                 document.getElementById('generateBar').style.display = 'none';
+                document.getElementById('aiExtractBar').style.display = 'none';
                 document.getElementById('stat-processed').textContent = '0';
                 document.getElementById('stat-pages').textContent = '0';
                 document.getElementById('stat-duplicates').textContent = '0';
@@ -1726,6 +1977,90 @@
     }
 
     // ─── Generate Outputs ───
+    // ─── AI Extract ───
+    function runAiExtract() {
+        const apiKey = document.getElementById('aiApiKey').value.trim();
+        if (!apiKey) {
+            showToast('error', 'Please enter your Anthropic API key');
+            return;
+        }
+
+        const btn = document.getElementById('btnAiExtract');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div> Extracting...';
+        document.getElementById('progressBar').classList.add('active');
+        showToast('info', '<div class="spinner"></div> Starting AI metadata extraction...');
+
+        fetch('/ai-extract', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({api_key: apiKey})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                btn.disabled = false;
+                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 014 4v1h2a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h2V6a4 4 0 014-4z"/><circle cx="12" cy="14" r="2"/><path d="M12 16v2"/></svg> AI Extract';
+                document.getElementById('progressBar').classList.remove('active');
+                showToast('error', data.error);
+                return;
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 014 4v1h2a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h2V6a4 4 0 014-4z"/><circle cx="12" cy="14" r="2"/><path d="M12 16v2"/></svg> AI Extract';
+            document.getElementById('progressBar').classList.remove('active');
+            showToast('error', 'Failed: ' + err.message);
+        });
+
+        // Poll for progress
+        if (progressInterval) clearInterval(progressInterval);
+        progressInterval = setInterval(() => {
+            fetch('/progress')
+                .then(r => r.json())
+                .then(p => {
+                    if (p.status === 'processing') {
+                        let msg = '<div class="spinner"></div> ';
+                        msg += `<strong>${p.step}</strong>`;
+                        if (p.total > 0) {
+                            msg += ` &mdash; ${p.current}/${p.total}`;
+                            if (p.filename) msg += ` (${p.filename})`;
+                            msg += ` &mdash; ${p.percent}%`;
+                        }
+                        showToast('info', msg);
+                        const bar = document.getElementById('progressBar');
+                        const fill = bar.querySelector('.fill');
+                        if (p.percent > 0) {
+                            bar.classList.remove('indeterminate');
+                            fill.style.width = p.percent + '%';
+                        } else {
+                            bar.classList.add('indeterminate');
+                        }
+                    } else if (p.status === 'done') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        document.getElementById('progressBar').classList.remove('active');
+                        btn.disabled = false;
+                        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 014 4v1h2a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h2V6a4 4 0 014-4z"/><circle cx="12" cy="14" r="2"/><path d="M12 16v2"/></svg> AI Extract';
+
+                        fetch('/results')
+                            .then(r => r.json())
+                            .then(data => {
+                                showToast('success', p.step);
+                                renderResults(data.documents, data.duplicates, data.downloads, data);
+                            });
+                    } else if (p.status === 'error') {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        document.getElementById('progressBar').classList.remove('active');
+                        btn.disabled = false;
+                        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 014 4v1h2a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h2V6a4 4 0 014-4z"/><circle cx="12" cy="14" r="2"/><path d="M12 16v2"/></svg> AI Extract';
+                        showToast('error', p.step);
+                    }
+                });
+        }, 800);
+    }
+
     function generateOutputs() {
         const btn = document.getElementById('btnGenerate');
         btn.disabled = true;
@@ -1819,26 +2154,63 @@
         const generateBar = document.getElementById('generateBar');
         generateBar.style.display = allDocuments.length > 0 ? 'flex' : 'none';
 
-        // Download cards
+        // Show AI extract bar if there are documents with missing metadata
+        const aiBar = document.getElementById('aiExtractBar');
+        const missingCount = allDocuments.filter(d =>
+            d.sender === 'not available' || d.recipient === 'not available'
+        ).length;
+        if (missingCount > 0 && allDocuments.length > 0) {
+            aiBar.style.display = 'flex';
+            aiBar.querySelector('.gen-info p').textContent =
+                `${missingCount} documents have missing sender/recipient. Use Claude AI to extract from document content.`;
+        } else {
+            aiBar.style.display = 'none';
+        }
+
+        // Download cards — compact layout
         const dlGrid = document.getElementById('downloadsGrid');
-        if (downloads) {
-            dlGrid.style.display = 'grid';
-            const dlMap = {
-                'master_pdf': { el: 'dl-master', sizeEl: 'dl-master-size' },
-                'index':      { el: 'dl-index',  sizeEl: 'dl-index-size' },
-                'text':       { el: 'dl-text',   sizeEl: 'dl-text-size' },
-            };
-            for (const [key, cfg] of Object.entries(dlMap)) {
-                const card = document.getElementById(cfg.el);
-                const sizeEl = document.getElementById(cfg.sizeEl);
-                if (downloads[key]) {
-                    card.classList.remove('disabled');
-                    sizeEl.textContent = fmtSize(downloads[key].size);
-                } else {
-                    card.classList.add('disabled');
-                    sizeEl.textContent = '--';
-                }
+        const dlContent = document.getElementById('downloadsContent');
+        if (downloads && Object.keys(downloads).length > 0) {
+            dlGrid.style.display = 'block';
+            let html = '';
+
+            // All downloads in one compact row
+            html += '<div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;">';
+
+            // Excel index
+            if (downloads.index) {
+                html += `<a class="download-card" href="/download/index" style="padding:10px 14px; min-width:160px; flex-shrink:0;">
+                    <div class="dl-icon excel-icon" style="width:32px;height:32px;border-radius:8px;"><svg viewBox="0 0 24 24" stroke-width="1.5" style="width:16px;height:16px"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg></div>
+                    <div class="dl-info"><h4 style="font-size:12px">P-Number Index</h4><div class="dl-size">${fmtSize(downloads.index.size)}</div></div>
+                </a>`;
             }
+
+            // Text extraction
+            if (downloads.text) {
+                html += `<a class="download-card" href="/download/text" style="padding:10px 14px; min-width:150px; flex-shrink:0;">
+                    <div class="dl-icon text-icon" style="width:32px;height:32px;border-radius:8px;"><svg viewBox="0 0 24 24" stroke-width="1.5" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+                    <div class="dl-info"><h4 style="font-size:12px">Text Extract</h4><div class="dl-size">${fmtSize(downloads.text.size)}</div></div>
+                </a>`;
+            }
+
+            // Master PDF volumes — compact pills
+            const volKeys = Object.keys(downloads).filter(k => k.startsWith('master_pdf')).sort((a,b) => {
+                return (parseInt(a.replace('master_pdf_',''))||0) - (parseInt(b.replace('master_pdf_',''))||0);
+            });
+
+            for (const key of volKeys) {
+                const dl = downloads[key];
+                const volNum = key.replace('master_pdf_', '');
+                html += `<a class="download-card" href="/download/${key}" style="padding:10px 14px; min-width:120px; flex-shrink:0;">
+                    <div class="dl-icon pdf-icon" style="width:32px;height:32px;border-radius:8px;"><svg viewBox="0 0 24 24" stroke-width="1.5" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+                    <div class="dl-info"><h4 style="font-size:12px">Vol ${volNum}</h4><div class="dl-size">${fmtSize(dl.size)}</div></div>
+                </a>`;
+            }
+
+            html += '</div>';
+            dlContent.innerHTML = html;
+        } else {
+            dlGrid.style.display = 'none';
         }
 
         // Duplicates
@@ -2048,6 +2420,12 @@
         document.getElementById('previewPnum').textContent = pNum;
         document.getElementById('previewFilename').textContent = doc ? doc.filename : '';
 
+        // Populate metadata from state (not from PDF overlay)
+        document.getElementById('previewFrom').textContent = doc ? doc.sender : '—';
+        document.getElementById('previewTo').textContent = doc ? doc.recipient : '—';
+        document.getElementById('previewDate').textContent = doc ? doc.date : '—';
+        document.getElementById('previewSubject').textContent = doc ? doc.subject : '—';
+
         // Update doc navigation
         updateDocNav();
 
@@ -2119,6 +2497,18 @@
         if (idx < allDocuments.length - 1) openPreview(allDocuments[idx + 1].p_number);
     }
 
+    function toggleDownloads() {
+        const content = document.getElementById('downloadsContent');
+        const btn = document.getElementById('dlToggleBtn');
+        if (content.style.display === 'none') {
+            content.style.display = 'block';
+            btn.textContent = 'Hide';
+        } else {
+            content.style.display = 'none';
+            btn.textContent = 'Show Downloads';
+        }
+    }
+
     function closePreview() {
         document.getElementById('previewModal').classList.remove('show');
     }
@@ -2140,6 +2530,8 @@
         if (type === 'pdf') return 'pdf';
         if (type === 'doc' || type === 'docx') return 'doc';
         if (['jpg','jpeg','png','gif','bmp','tiff','tif'].includes(type)) return 'img';
+        if (['rtf','odt','odg'].includes(type)) return 'rtf';
+        if (type === 'txt') return 'txt';
         return 'other';
     }
 

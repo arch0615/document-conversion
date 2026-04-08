@@ -1,6 +1,11 @@
 """Add metadata header overlay to the first page of each document PDF."""
 
+import os
+import shutil
+
 import fitz  # PyMuPDF
+
+MAX_OVERLAY_SIZE = 100 * 1024 * 1024  # 100 MB — skip overlay for files larger than this
 
 
 def add_metadata_overlay(pdf_path, doc_meta, output_path):
@@ -9,7 +14,16 @@ def add_metadata_overlay(pdf_path, doc_meta, output_path):
     Shifts existing content down to make room.
     Handles rotated/scanned pages by rasterizing with correct orientation.
     """
-    doc = fitz.open(pdf_path)
+    # For very large files, symlink without overlay to avoid memory crash + disk fill
+    real_path = os.path.realpath(pdf_path)
+    file_size = os.path.getsize(real_path)
+    if file_size > MAX_OVERLAY_SIZE:
+        if os.path.exists(output_path):
+            os.remove(output_path)
+        os.symlink(real_path, output_path)
+        return output_path
+
+    doc = fitz.open(real_path)
     if len(doc) == 0:
         doc.close()
         return pdf_path
@@ -19,6 +33,7 @@ def add_metadata_overlay(pdf_path, doc_meta, output_path):
     sender = doc_meta.get("sender", "not available")
     recipient = doc_meta.get("recipient", "not available")
     subject = doc_meta.get("subject", "not available")
+    language = doc_meta.get("language", "")
 
     def trunc(s, maxlen=80):
         if not s:
@@ -100,10 +115,13 @@ def add_metadata_overlay(pdf_path, doc_meta, output_path):
         fontsize=15, fontname="helv", color=(0.10, 0.22, 0.58)
     )
 
-    date_text = f"Date: {date_str}"
-    date_w = fitz.get_text_length(date_text, fontname="helv", fontsize=9)
+    # Date and Language on the right
+    right_text = f"Date: {date_str}"
+    if language:
+        right_text += f"  [{language}]"
+    right_w = fitz.get_text_length(right_text, fontname="helv", fontsize=9)
     new_page.insert_text(
-        fitz.Point(new_width - date_w - 14, 20), date_text,
+        fitz.Point(new_width - right_w - 14, 20), right_text,
         fontsize=9, fontname="helv", color=(0.35, 0.40, 0.50)
     )
 
