@@ -284,12 +284,12 @@ def eml_to_pdf(filepath, output_dir):
 
 
 def doc_to_pdf(filepath, output_dir):
-    """Convert .doc/.docx to PDF using LibreOffice."""
+    """Convert .doc/.docx/.rtf/.odt and other office formats to PDF using LibreOffice."""
     try:
         subprocess.run(
             ["libreoffice", "--headless", "--convert-to", "pdf",
              "--outdir", output_dir, filepath],
-            capture_output=True, timeout=60
+            capture_output=True, timeout=120
         )
         basename = os.path.splitext(os.path.basename(filepath))[0]
         pdf_path = os.path.join(output_dir, f"{basename}.pdf")
@@ -376,7 +376,7 @@ def convert_to_pdf(filepath, output_dir):
     if ext == ".eml":
         return eml_to_pdf(filepath, output_dir)
 
-    if ext in (".doc", ".docx"):
+    if ext in (".doc", ".docx", ".rtf", ".odt", ".odg", ".txt", ".xlsx"):
         return doc_to_pdf(filepath, output_dir)
 
     if ext in (".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".tif"):

@@ -29,7 +29,8 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {
     ".eml", ".pdf", ".doc", ".docx", ".jpg", ".jpeg",
-    ".png", ".gif", ".bmp", ".tiff", ".tif", ".msg"
+    ".png", ".gif", ".bmp", ".tiff", ".tif", ".msg",
+    ".rtf", ".odt", ".odg", ".txt", ".xlsx",
 }
 
 # ─── Persistent State ───
@@ -185,6 +186,7 @@ def process():
                     "page_count": doc["page_count"],
                     "page_range": doc["page_range"],
                     "attachments": doc.get("attachments", []),
+                    "language": doc.get("language", ""),
                 })
 
             dup_list = [os.path.basename(d) for d in duplicates]

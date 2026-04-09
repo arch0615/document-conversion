@@ -330,10 +330,21 @@ def extract_sender_from_filename(filename):
     sender_patterns = [
         (r'^SwissMed\b', 'SwissMed'),
         (r'^MBP\b', 'MBP Avocats'),
-        (r'^Marsens\b', 'Marsens'),
+        (r'^Marsens\b', 'Marsens / RFSM'),
         (r'^BCF\b', 'Banque Cantonale de Fribourg'),
         (r'^TC\b', 'Tribunal Cantonal'),
         (r'^MP\b', 'Ministère Public'),
+        (r'^PP\b', 'Ministère Public (PP)'),
+        (r'^pp\b', 'Ministère Public (PP)'),
+        (r'^Arr[êe]t\s*TC\b', 'Tribunal Cantonal'),
+        (r'^Citation\b', 'Tribunal'),
+        (r'^Bordereau\b', 'Tribunal'),
+        (r'^Salin\b', 'M. Salin'),
+        (r'^M\.\s*Salin\b', 'M. Salin'),
+        (r'^Prosecutor\b', 'Ministère Public'),
+        (r'^Recours\b', 'Tribunal'),
+        (r'^D[ée]p[ôo]t\b', 'Tribunal'),
+        (r'^Loyer\b', 'Landlord / Bailleur'),
     ]
 
     for pattern, sender in sender_patterns:
@@ -382,7 +393,7 @@ def extract_metadata(filepath):
         meta = extract_eml_metadata(filepath)
     elif ext == ".pdf":
         meta = extract_pdf_metadata(filepath)
-    elif ext in (".doc", ".docx"):
+    elif ext in (".doc", ".docx", ".odt", ".rtf"):
         meta = extract_doc_metadata(filepath)
     else:
         meta = {

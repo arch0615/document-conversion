@@ -1359,7 +1359,7 @@
                     <span class="stat-num" id="stat-pages">0</span>
                     <span class="stat-label">Pages</span>
                 </div>
-                <div class="stat-pill">
+                <div class="stat-pill" id="stat-duplicates-pill" style="display:none">
                     <span class="stat-num" id="stat-duplicates">0</span>
                     <span class="stat-label">Duplicates</span>
                 </div>
@@ -1455,11 +1455,6 @@
 
             <!-- ═══ Results View ═══ -->
             <div class="view" id="view-results">
-                <!-- Duplicates Banner -->
-                <div class="banner warning" id="duplicatesBox">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    <div id="duplicatesText"></div>
-                </div>
 
                 <!-- Failed Files Banner (hidden) -->
                 <div class="banner error-banner" id="failedBox" style="display:none!important"></div>
@@ -1895,8 +1890,8 @@
                 refreshFileList();
                 document.getElementById('resultsCard').style.display = 'none';
                 document.getElementById('resultsEmpty').style.display = 'block';
-                document.getElementById('duplicatesBox').classList.remove('show');
-                document.getElementById('failedBox').classList.remove('show');
+                // duplicates banner removed
+                // failed banner removed
                 document.getElementById('downloadsGrid').style.display = 'none';
                 document.getElementById('generateBar').style.display = 'none';
                 document.getElementById('aiExtractBar').style.display = 'none';
@@ -2213,27 +2208,8 @@
             dlGrid.style.display = 'none';
         }
 
-        // Duplicates
-        const dupBox = document.getElementById('duplicatesBox');
-        if (duplicates && duplicates.length > 0) {
-            dupBox.classList.add('show');
-            document.getElementById('duplicatesText').innerHTML =
-                '<strong>Duplicates removed (' + duplicates.length + '):</strong> ' + duplicates.join(', ');
-        } else {
-            dupBox.classList.remove('show');
-        }
 
-        // Failed files
-        const failedBox = document.getElementById('failedBox');
-        const failed = (data && data.failed) ? data.failed : [];
-        if (failed.length > 0) {
-            failedBox.classList.add('show');
-            let failedHtml = '<strong>Failed files (' + failed.length + '):</strong><br>';
-            failedHtml += failed.map(f => f.filename + ' — ' + f.reason).join('<br>');
-            document.getElementById('failedText').innerHTML = failedHtml;
-        } else {
-            failedBox.classList.remove('show');
-        }
+        // Failed files — hidden
 
         document.getElementById('resultsEmpty').style.display = 'none';
         document.getElementById('resultsCard').style.display = 'flex';
