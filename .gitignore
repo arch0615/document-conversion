@@ -8,6 +8,18 @@ venv/
 uploads/
 output/
 
+# Data files — too large for git
+downloads/
+*.pdf
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+*.tif
+
 # OS
 .DS_Store
 Thumbs.db
